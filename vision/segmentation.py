@@ -79,7 +79,7 @@ class BackgroundSegmenter:
 
     def __init__(
         self,
-        color_threshold: float = 42.0,
+        color_threshold: float = 52.0,
         open_iters: int = 1,
         close_iters: int = 2,
         temporal_window: int = 5,

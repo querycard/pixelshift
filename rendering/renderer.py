@@ -54,7 +54,16 @@ class PixelShiftRenderer:
         if headless:
             self.screen = pygame.Surface((width, height))
         else:
-            self.screen = pygame.display.set_mode((width, height), flags)
+            # Sesuaikan ukuran jendela 4:3 agar tidak terpotong Dock/menu bar pada laptop berlayar kecil.
+            info = pygame.display.Info()
+            max_h = max(480, info.current_h - 110) if info.current_h > 0 else height
+            max_w = max(640, info.current_w - 40) if info.current_w > 0 else width
+            if width > max_w or height > max_h:
+                scale = min(max_w / width, max_h / height)
+                win_w = max(640, int(width * scale) // 4 * 4)
+                win_h = int(win_w * 3 // 4)
+                self.width, self.height = win_w, win_h
+            self.screen = pygame.display.set_mode((self.width, self.height), flags)
             pygame.display.set_caption(title)
 
         self.font_sm = pygame.font.SysFont("menlo,consolas,monospace", 16)
@@ -67,8 +76,9 @@ class PixelShiftRenderer:
         self._top_bar.fill(BANNER_BG)
         self._bot_bar = pygame.Surface((self.width, 32), pygame.SRCALPHA)
         self._bot_bar.fill(BANNER_BG)
-        hint = "A/D: Gerak  Spasi: Lompat  K: Kalibrasi  R: Ulang  G: Grid/SDF  B: Blok  P: Palet  C: Screenshot  Q: Keluar"
-        self._bot_bar.blit(self.font_sm.render(hint, True, MUTED_TEXT), (16, 7))
+        hint_font = self.font_sm if self.width >= 1100 else pygame.font.SysFont("menlo,consolas,monospace", 13)
+        hint = "A/D:Gerak Spasi:Lompat K:Kalib R:Ulang G:Grid V:PiP -/=:Ambang B:Blok P:Palet C:Shot Q:Keluar"
+        self._bot_bar.blit(hint_font.render(hint, True, MUTED_TEXT), (14, 8))
         self._debug_box = pygame.Surface((self.width - 24, 72), pygame.SRCALPHA)
         self._debug_box.fill(BANNER_BG)
 
@@ -133,6 +143,12 @@ class PixelShiftRenderer:
         omask = np.asarray(pixel_mask, dtype=bool)
         canvas[omask] = pixel_frame[omask]
 
+        # Highlight tepi atas objek langsung di canvas NumPy (jauh lebih cepat daripada loop rect).
+        obj_top = omask.copy()
+        obj_top[1:, :] &= ~omask[:-1, :]
+        if np.any(obj_top):
+            canvas[obj_top] = np.minimum(255, pixel_frame[obj_top].astype(np.uint16) + 38).astype(np.uint8)
+
         # Buat Surface dari buffer [row, col] tanpa transpose agar orientasi selalu tepat.
         grid_surf = pygame.image.frombuffer(canvas.tobytes(), (cols, rows), "RGB")
         grid_surf.set_colorkey(colorkey)
@@ -140,23 +156,6 @@ class PixelShiftRenderer:
         scaled = pygame.transform.scale(grid_surf, (self.width, self.height))
         scaled.set_colorkey(colorkey)
         self.screen.blit(scaled, (0, 0))
-
-        # Tambah highlight tepi tipis (1–2 px) pada tepi atas objek fisik agar keterbacaan tinggi.
-        cell_w = self.width / cols
-        cell_h = self.height / rows
-        obj_top = omask.copy()
-        obj_top[1:, :] &= ~omask[:-1, :]
-        ys, xs = np.nonzero(obj_top)
-        if len(ys) > 0:
-            edge_h = max(2, int(round(cell_h * 0.16)))
-            for r, c in zip(ys.tolist(), xs.tolist()):
-                rgb = pixel_frame[r, c]
-                hi = (min(255, int(rgb[0]) + 42), min(255, int(rgb[1]) + 42), min(255, int(rgb[2]) + 42))
-                pygame.draw.rect(
-                    self.screen,
-                    hi,
-                    (int(round(c * cell_w)), int(round(r * cell_h)), int(math.ceil(cell_w)), edge_h),
-                )
 
     def _draw_portal(self, layout: ArenaLayout, tick_s: float) -> None:
         cw = self.width / layout.cols
@@ -286,6 +285,25 @@ class PixelShiftRenderer:
             self.screen.blit(msg, (self.width // 2 - msg.get_width() // 2, self.height // 2 - 50))
             self.screen.blit(sub, (self.width // 2 - sub.get_width() // 2, self.height // 2 + 12))
 
+    def _draw_camera_preview(self, camera_frame: np.ndarray, full: bool = False) -> None:
+        """Pratinjau kamera (penuh saat belum kalibrasi, atau PiP kecil di pojok)."""
+        h, w = camera_frame.shape[:2]
+        cam_surf = pygame.image.frombuffer(camera_frame.tobytes(), (w, h), "RGB")
+        if full:
+            scaled = pygame.transform.scale(cam_surf, (self.width, self.height))
+            self.screen.blit(scaled, (0, 0))
+            dim = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+            dim.fill((18, 24, 38, 120))
+            self.screen.blit(dim, (0, 0))
+        else:
+            pip_w = max(160, self.width // 6)
+            pip_h = int(pip_w * 3 // 4)
+            pip = pygame.transform.scale(cam_surf, (pip_w, pip_h))
+            x = self.width - pip_w - 14
+            y = 50
+            pygame.draw.rect(self.screen, (240, 244, 250), (x - 2, y - 2, pip_w + 4, pip_h + 4))
+            self.screen.blit(pip, (x, y))
+
     def render(
         self,
         pixel_frame: np.ndarray,
@@ -299,16 +317,24 @@ class PixelShiftRenderer:
         error_text: str | None = None,
         tick_s: float | None = None,
         flip: bool = True,
+        camera_frame: np.ndarray | None = None,
+        show_full_preview: bool = False,
+        show_pip_preview: bool = False,
     ) -> float:
         """Render satu frame lengkap dan kembalikan waktu draw dalam milidetik."""
         t0 = time.perf_counter()
         stats = stats or {}
         now = time.perf_counter() if tick_s is None else tick_s
 
-        self.screen.blit(self._bg_surface, (0, 0))
+        if show_full_preview and camera_frame is not None:
+            self._draw_camera_preview(camera_frame, full=True)
+        else:
+            self.screen.blit(self._bg_surface, (0, 0))
         self._draw_world_blocks(pixel_frame, pixel_mask, terrain_mask)
         self._draw_portal(layout, now)
         self._draw_player(player, layout, now)
+        if show_pip_preview and not show_full_preview and camera_frame is not None:
+            self._draw_camera_preview(camera_frame, full=False)
         if show_debug:
             self._draw_debug_overlay(player, layout, stats)
         self._draw_hud(player, stats, status_text, error_text)

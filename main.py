@@ -77,6 +77,7 @@ def main() -> None:
     block_size = args.block_size
     palette_size = args.palette_size
     show_debug = args.debug
+    show_pip = args.mode == "camera"
 
     rows, cols = grid_dims(block_size)
     layout = make_arena_layout(rows, cols)
@@ -165,6 +166,12 @@ def main() -> None:
                         physics.reset_player(player, keep_respawn_count=False)
                     elif event.key == pygame.K_g:
                         show_debug = not show_debug
+                    elif event.key == pygame.K_v:
+                        show_pip = not show_pip
+                    elif event.key == pygame.K_MINUS and isinstance(source, CameraSource):
+                        source.adjust_threshold(-5.0)
+                    elif event.key == pygame.K_EQUALS and isinstance(source, CameraSource):
+                        source.adjust_threshold(5.0)
                     elif event.key == pygame.K_b:
                         nxt = VALID_BLOCK_SIZES[(VALID_BLOCK_SIZES.index(block_size) + 1) % len(VALID_BLOCK_SIZES)]
                         rebuild_grid(nxt)
@@ -261,6 +268,9 @@ def main() -> None:
                 error_text=source.error_message,
                 tick_s=elapsed,
                 flip=not args.headless,
+                camera_frame=frame if source.mode_name == "camera" else None,
+                show_full_preview=(source.mode_name == "camera" and not source.is_calibrated),
+                show_pip_preview=(show_pip and source.mode_name == "camera" and source.is_calibrated),
             )
             stats["draw_ms"] = draw_ms
             total_ms = pipeline_ms + draw_ms

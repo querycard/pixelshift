@@ -87,8 +87,15 @@ class CameraSource(BaseFrameSource):
         self._cap = cap
         self.error_message = None
         if not self.segmenter.is_calibrated:
-            self.status_message = "Kosongkan meja lalu tekan K untuk kalibrasi latar."
+            self.status_message = "Jauhkan tubuh/benda dari kamera lalu tekan K."
         return True
+
+    def adjust_threshold(self, delta: float) -> float:
+        """Sesuaikan sensitivitas selisih warna saat cahaya berubah (+/-)."""
+        new_val = max(12.0, min(140.0, self.segmenter.color_threshold + delta))
+        self.segmenter.color_threshold = new_val
+        self.status_message = f"Ambang segmentasi: {new_val:.0f} (- / = untuk ubah)"
+        return new_val
 
     def calibrate(self) -> None:
         """Mulai kalibrasi ulang latar menggunakan beberapa frame."""
