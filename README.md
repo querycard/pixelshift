@@ -1,56 +1,103 @@
-# PixelShift | Fondasi tim
+# PixelShift
 
-Kasa memulai WBS 1.1 dan 1.2. Firos menangani kamera dan integrasi, Nanda rendering, Kasa fisika serta animasi. Folder modul masih kosong selain penanda package. Simpan demo pribadi di folder terpisah.
+Game platformer 2D berbasis webcam: pemain menyusun benda fisik di depan kamera untuk membentuk jalur pijakan *pixel art* bagi karakter 2D menuju portal di seberang jurang.
 
-## 1.1 — Menjalankan proyek di Windows
+## Struktur Modul
+- `config.py` — Konstanta resolusi kamera (`640×480`), grid default (`80×60` dari blok `8×8`), layar `1280×960` (4:3), serta tata letak arena referensi.
+- `mock_data.py` — Generator 3 objek berwarna (buku merah, botol biru, baji hijau), skenario datar/lereng/jurang kosong/gradasi palet, serta perekaman sintetis.
+- `vision/` (**P1**) — `segmentation.py` (background subtraction selisih warna RGB berbobot, morfologi open/close NumPy murni, stabilisasi temporal histeresis, fungsi IoU) dan `camera.py` (antarmuka terpadu `CameraSource`, `MockSource`, `ReplaySource`).
+- `rendering/` (**P2**) — `grid.py` (masked block averaging murni NumPy, warna latar tidak masuk rata-rata), `palette.py` (kuantisasi `median_cut`, `uniform`, dan `kmeans` murni NumPy untuk 8/16/32 warna), dan `renderer.py` (Pygame `1280×960`, nearest-neighbor scaling, HUD & debug overlay).
+- `game/` (**P3 & P4**) — `arena.py` (tepian tetap & penggabungan mask tunggal), `sdf.py` (Signed Distance Field 2D murni NumPy + baseline AABB), dan `physics.py` (gerak, lompatan tunggal tanpa double jump, koreksi penetrasi SDF, lereng, portal menang, respawn).
+- `main.py` — Integrasi seluruh modul + mode `camera` / `mock` / `replay`, perekaman `.npz`, dan pencatatan profiling CSV per frame.
+- `experiments/` — Skrip reproduksi otomatis untuk WBS `5.2`, `6.1`, `6.2`, dan `6.3`.
+- `tests/test_pixelshift.py` — Pengujian otomatis kontrak data & perilaku P1–P4.
+- `docs/` — Naskah demo & panduan penyusunan laporan (`demo_script.md`, `report_outline.md`).
 
-Gunakan Python 3.12 dan Git. Jalankan PowerShell di folder yang berisi README.md.
+## Instalasi & Setup
 
-    git init -b main
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe -c "import pygame, cv2, numpy"
-    .\.venv\Scripts\python.exe check_camera.py --offline
-    .\.venv\Scripts\python.exe check_camera.py
+### macOS / Linux
+```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python check_data.py
+./.venv/bin/python check_camera.py --offline
+```
 
-Setiap anggota membuat .venv sendiri. Git init hanya untuk pembuat repo baru. Jika repo tim sudah ada, salin file yang diperlukan ke clone tim tanpa menimpa kerja anggota lain dan lewati git init.
+### Windows (PowerShell)
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe check_data.py
+.\.venv\Scripts\python.exe check_camera.py --offline
+```
 
-Pastikan gambar bergerak dan warna sesuai. Tekan Q untuk menutup. Jika kamera gagal, tutup aplikasi lain, periksa izin kamera untuk aplikasi desktop di Windows dan coba check_camera.py --index 1. Mode --offline hanya memeriksa konversi BGR menjadi RGB dan ukuran.
+## Menjalankan Aplikasi
 
-    git status --short
-    git add .gitignore README.md requirements.txt config.py check_camera.py vision/__init__.py rendering/__init__.py game/__init__.py
-    git commit -m "Set up PixelShift environment and camera preview"
+```bash
+# Mode simulasi interaktif (tanpa webcam)
+./.venv/bin/python main.py --mode mock
 
-Untuk repo baru, buat satu remote privat kosong tanpa README atau license. Ganti URL_REPO_TIM dengan URL Git sebenarnya, lalu jalankan perintah ini sekali. Beri Firos dan Nanda akses tulis.
+# Mode webcam langsung
+./.venv/bin/python main.py --mode camera --camera-index 0
 
-    git remote add origin URL_REPO_TIM
-    git push -u origin main
+# Mode replay rekaman + profiling CSV
+./.venv/bin/python main.py --mode replay --input results/visual_eval/shared_demo_recording.npz --log-csv results/perf_log.csv
 
-## 1.2 — Menyepakati data
+# Rekam sesi kamera ke .npz agar eksperimen A/B/C memakai data yang sama
+./.venv/bin/python main.py --mode camera --record results/live_recording.npz
+```
 
-| Data | Format NumPy | Pemakai |
+### Kontrol Keyboard
+| Tombol | Fungsi |
+|---|---|
+| `A` / `D` atau Panah Kiri/Kanan | Gerakkan karakter |
+| `Spasi` | Lompat (hanya aktif saat berpijak) |
+| `K` | Kalibrasi / kalibrasi ulang latar kamera |
+| `Enter` | Coba buka ulang kamera saat terjadi error |
+| `R` | Ulang level / kembali ke titik awal |
+| `G` | Tampilkan / sembunyikan overlay grid, titik kontak SDF, & FPS |
+| `B` | Ganti ukuran blok (`4` → `8` → `16` px) |
+| `P` | Ganti jumlah palet warna (`8` → `16` → `32`) |
+| `C` | Simpan screenshot ke `results/screenshots/` |
+| `Q` / `ESC` | Keluar |
+| `1`–`5`, `[` / `]` *(khusus mode mock)* | Ganti skenario (`bridge`, `empty`, `flat`, `slope`, `palette_rich`) dan geser jembatan |
+
+## Reproduksi Pengujian & Eksperimen
+
+```bash
+# 1. Pengujian otomatis P1–P4
+./.venv/bin/python -m unittest discover -s tests -v
+
+# 2. WBS 5.2 — Uji keselarasan tepi visual vs pijakan SDF (3 posisi benda)
+./.venv/bin/python experiments/run_alignment_check.py
+
+# 3. WBS 6.1 — Evaluasi segmentasi IoU (mode sintetis atau --npz rekaman berlabel)
+./.venv/bin/python experiments/run_segmentation_eval.py
+
+# 4. WBS 6.2 — Evaluasi visual blok (4/8/16) & palet (8/16/32) + waktu render
+./.venv/bin/python experiments/run_visual_eval.py
+
+# 5. WBS 6.3 — Perbandingan kontak SDF vs AABB pada 30 titik uji
+./.venv/bin/python experiments/run_contact_eval.py
+
+# 6. P5 — Benchmark headless 60 detik (catat CSV waktu tiap modul)
+./.venv/bin/python main.py --mode mock --benchmark-seconds 60 --log-csv results/perf_60s.csv --headless
+```
+
+*(Untuk evaluasi final kamera nyata: rekam 5 frame kondisi cahaya terang & redup beserta mask ground-truth manual ke file `.npz`, lalu jalankan `run_segmentation_eval.py --npz <file.npz>` dan `run_visual_eval.py --input <rekaman.npz>`.)*
+
+## Kontrak Data Antarmodul
+| Data | Format NumPy | Keterangan |
 |---|---|---|
-| frame | (480, 640, 3) uint8 RGB | Firos ke Nanda |
-| mask | (480, 640) bool | Firos ke Nanda |
-| pixel_frame | (60, 80, 3) uint8 RGB | Nanda untuk tampilan |
-| pixel_mask | (60, 80) bool | Nanda ke Kasa |
+| `frame` | `(480, 640, 3)` `uint8` RGB | Orientasi `[y, x]`, asal kiri atas |
+| `mask` | `(480, 640)` `bool` | `True` = piksel objek |
+| `pixel_frame` | `(60, 80, 3)` `uint8` RGB | Warna rata-rata piksel objek saja (default blok `8×8`) |
+| `pixel_mask` | `(60, 80)` `bool` | `True` jika ≥ 50% area blok terisi (`≥ 32` px) |
+| `sdf` | `(60, 80)` `float32` | Jarak bertanda dalam satuan sel (`> 0` kosong, `< 0` padat, `0` batas) |
 
-Indeks [y, x], asal kiri atas. X bertambah ke kanan, Y ke bawah. True berarti padat. Satu sel mewakili 8 × 8 piksel. Usulan ambang 32 piksel objek per sel. Warna blok dirata-ratakan dari piksel objek saja. Kamera fisik boleh punya resolusi lain. Samakan orientasi frame dan mask.
-
-1. Isi TODO 1.2a di config.py. Hitung tinggi dan lebar grid dengan pembagian bulat.
-2. Di mock_data.py, biarkan scene() untuk demo Kasa. Kerjakan create_mock_scene() mulai dari contoh buku merah. Gunakan pola [y:y+tinggi, x:x+lebar] untuk frame dan mask.
-3. Jalankan pemeriksa setelah setiap perubahan. TODO pertama yang belum sesuai akan muncul.
-
-    .\.venv\Scripts\python.exe check_data.py
-
-Setelah lulus, simpan perubahan dan kirim ke repo tim.
-
-    git add config.py mock_data.py check_data.py
-    git commit -m "Define shared frame and mask formats with three mock objects"
-    git push
-
-Kirim hasil tes dan format data ke grup. WBS 1.3 dilanjutkan terpisah dengan mock_data_kasa.py. File latihan tersebut bergantung pada demo pribadi. Jangan menimpa mock_data.py saat menggabungkan modul.
-
-## Kredit
-
-Starter dan pemeriksa disusun dengan bantuan ChatGPT. Dokumentasikan bantuan eksternal dan kontribusi aktual di laporan. Komponen pendukung memakai Python, NumPy, OpenCV dan pygame-ce.
+## Atribusi & Bantuan Eksternal
+- Acuan proyek: *Final-Project.pdf*, bagian 2 dan 4–7.
+- Inspirasi interaksi: `@gazisj`, Instagram Reel `DgK23-ARbzS`.
+- Library pendukung: Python, NumPy, OpenCV (`opencv-python`), `pygame-ce`.
+- Inti algoritma segmentasi, morfologi, stabilisasi temporal, sampling grid, kuantisasi palet, SDF 2D, dan respons kontak ditulis sendiri di dalam modul `vision/`, `rendering/`, dan `game/`.
+- Starter awal dan implementasi kode disusun dengan bantuan asisten AI; harap dokumentasikan kontribusi aktual anggota serta penggunaan bantuan eksternal di `report.pdf` sesuai ketentuan mata kuliah.

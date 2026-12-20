@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PixelShift Report (Draft)</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.68in 0.62in 0.72in 0.62in;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Georgia, "Liberation Serif", serif;
+    font-size: 9.5pt;
+    line-height: 1.32;
+    color: #14181f;
+    margin: 0;
+  }
+  .title-block {
+    text-align: center;
+    margin-bottom: 14pt;
+    border-bottom: 1px solid #d0d7de;
+    padding-bottom: 10pt;
+  }
+  .tag {
+    display: inline-block;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #fff4cc;
+    color: #6b4c00;
+    border: 1px solid #e6c656;
+    border-radius: 3px;
+    padding: 2px 7px;
+    margin-bottom: 6pt;
+  }
+  h1.title {
+    font-size: 18pt;
+    line-height: 1.16;
+    margin: 4pt 0 6pt 0;
+    font-weight: 700;
+  }
+  .authors {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 9pt;
+    color: #2c3542;
+    margin-bottom: 3pt;
+  }
+  .meta {
+    font-size: 7.8pt;
+    color: #5c6675;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+  }
+  .columns {
+    column-count: 2;
+    column-gap: 0.28in;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .span-all {
+    column-span: all;
+    margin: 8pt 0;
+  }
+  .fig.span-all { break-inside: avoid; }
+  h2 {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 11pt 0 4pt 0;
+    border-bottom: 0.7pt solid #cbd2d9;
+    padding-bottom: 1.5pt;
+    break-after: avoid;
+  }
+  h3 {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 9pt;
+    font-weight: 700;
+    margin: 7pt 0 2.5pt 0;
+    break-after: avoid;
+  }
+  p { margin: 0 0 5.5pt 0; }
+  ul, ol { margin: 2pt 0 6pt 14pt; padding: 0; }
+  li { margin-bottom: 2.5pt; }
+  code {
+    font-family: "Menlo", "Consolas", monospace;
+    font-size: 7.6pt;
+    background: #f3f5f8;
+    padding: 0.5px 3px;
+    border-radius: 2px;
+  }
+  .eq {
+    font-family: "Times New Roman", Georgia, serif;
+    font-style: italic;
+    text-align: center;
+    background: #f7f9fc;
+    border-left: 2pt solid #3b6ea5;
+    padding: 4pt 6pt;
+    margin: 5pt 0 6pt 0;
+    font-size: 8.4pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .callout {
+    background: #fff9e6;
+    border: 0.7pt solid #e4c96b;
+    padding: 5pt 7pt;
+    margin: 6pt 0;
+    font-size: 8.1pt;
+    line-height: 1.28;
+    break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.7pt;
+    margin: 4pt 0 6pt 0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    break-inside: avoid;
+  }
+  th {
+    background: #1f2937;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 3.5pt 4pt;
+    text-align: left;
+  }
+  th.num, td.num { text-align: right; }
+  td {
+    border-bottom: 0.5pt solid #d8dee6;
+    padding: 3pt 4pt;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.bold td { font-weight: 700; background: #eef3f9; border-top: 1pt solid #6b7b90; }
+  .fig {
+    margin: 7pt 0 8pt 0;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .fig img {
+    max-width: 100%;
+    height: auto;
+    border: 0.6pt solid #cbd2d9;
+  }
+  .caption {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.6pt;
+    line-height: 1.26;
+    color: #364152;
+    text-align: left;
+    margin-top: 3pt;
+  }
+  .caption b { color: #14181f; }
+  .arch-svg {
+    width: 100%;
+    border: 0.6pt solid #cbd2d9;
+    background: #f9fbfd;
+    padding: 4pt;
+  }
+  .abstract-box {
+    background: #f4f6f9;
+    border-left: 2.5pt solid #1f2937;
+    padding: 6pt 9pt;
+    margin-bottom: 8pt;
+  }
+  .abstract-box h2 {
+    margin: 0 0 3pt 0;
+    border: none;
+    font-size: 9pt;
+  }
+  .table-cap {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.8pt;
+    margin: 6pt 0 2pt 0;
+    color: #243040;
+    break-after: avoid;
+  }
+  .footer-note {
+    font-size: 7.6pt;
+    color: #4b5563;
+    border-top: 0.6pt solid #cbd2d9;
+    padding-top: 5pt;
+    margin-top: 8pt;
+  }
+</style>
+</head>
+<body>
+
+<div class="columns">
+
+<div class="title-block span-all" style="margin-top:0;">
+  <div class="tag">Draft Report &bull; ACM SIGGRAPH / TOG Style &bull; 20 Dec 2026</div>
+  <h1 class="title">PixelShift: Real-Time Webcam-to-Pixel-Art Platformer<br>with Shared Signed Distance Field Collision</h1>
+  <div class="authors"><b>Nanda</b> (Rendering, Integration &amp; Draft Consolidation) &nbsp;&bull;&nbsp; <b>Firos</b> (Vision Spec) &nbsp;&bull;&nbsp; <b>Kasa</b> (Physics &amp; Starter Spec)</div>
+  <div class="meta">Repository: https://github.com/querycard/pixelshift.git &nbsp;|&nbsp; Platform: Python, NumPy 2.0.2, OpenCV 5.1.0, pygame-ce 2.5.6</div>
+</div>
+
+  <div class="abstract-box">
+    <h2>Abstract</h2>
+    <p style="margin-bottom:0;"><i>PixelShift</i> is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, <i>PixelShift</i> preserves object colors (e.g., red books stay red) while guaranteeing exact alignment between the rendered grid and physics collision surface. We implement the core algorithms from scratch using NumPy: (1) weighted RGB background subtraction with separable 3&times;3 morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision. On a 640&times;480 stream downsampled to an 80&times;60 grid (8&times;8 blocks, 16-color palette) and displayed at 1280&times;960, the headless pipeline averages <b>14.14 ms/frame (~70.7 FPS)</b>, or ~52 FPS estimated with active segmentation—well above the 30 FPS target. Across three object positions, visual-to-physics error is <b>0.000 grid cells</b>. Across 30 boundary test points, SDF collision achieves <b>0/30 errors (100.0%)</b> versus <b>8/30 (73.3%)</b> for an AABB baseline.</p>
+  </div>
+
+  <h2>1. Introduction</h2>
+  <p>Tangible interfaces link physical manipulation in the real world with immediate digital feedback. Inspired by webcam-driven platformer experiments (<code>@gazisj</code>, Instagram Reel <code>DgK23-ARbzS</code>), <i>PixelShift</i> turns everyday desk items—such as books, boxes, and bottles—into temporary bridges across an unjumpable digital chasm. After calibrating the empty view (<code>K</code>), players arrange objects in front of the camera, steer a character using <code>A</code>/<code>D</code> and <code>Space</code>, and reach the portal on the right ledge. Lifting a physical object immediately removes its digital platform, causing the character to fall.</p>
+  <p>Two engineering problems govern playability:</p>
+  <ol>
+    <li><b>Color fidelity vs. crisp edges.</b> Naive downsampling blends object borders with the background, muddying object colors.</li>
+    <li><b>Visual-physics desynchronization.</b> Independent representations for graphics and collision cause characters to float above or sink inside visible terrain.</li>
+  </ol>
+  <p>We solve both through a strict shared data contract and custom vectorized NumPy modules. Scope for version 1 covers one arena, one character, a digital backdrop, and opaque objects viewed front-on against a contrasting static background.</p>
+
+  <h2>2. Architecture &amp; Data Contract</h2>
+  <p>All frame sources (<code>--mode camera</code>, <code>mock</code>, and <code>replay</code>) implement a single <code>BaseFrameSource</code> interface returning RGB <code>frame</code> of shape <code>(480, 640, 3)</code> (<code>uint8</code>) and boolean <code>mask</code> of shape <code>(480, 640)</code>, indexed as <code>[y, x]</code> from top-left. Module B downsamples the frame into an 80&times;60 grid (<code>pixel_frame</code>, <code>pixel_mask</code>), applies palette quantization only on active object pixels, and merges the binary mask with the fixed left and right ledges so rendering and SDF physics operate on one identical copy per frame.</p>
+  <p>All arena layout constants (left ledge <code>[0, 22)</code>, gap <code>[22, 58)</code>, right ledge <code>[58, 80)</code>, top surface row <code>42</code>, player radius <code>1.5</code> cells, spawn, and portal) are defined in a reference 80&times;60 frame and automatically scaled when block size changes across <code>{4, 8, 16}</code> px.</p>
+
+  <div class="fig span-all">
+    <svg class="arch-svg" viewBox="0 0 820 112" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+        </marker>
+      </defs>
+      <rect x="10" y="20" width="142" height="68" rx="5" fill="#e0edff" stroke="#2b5d9a" stroke-width="1.2"/>
+      <text x="81" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#173a66">P1: Vision (vision/)</text>
+      <text x="81" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#2c3e50">BG Sub + Morph 3x3</text>
+      <text x="81" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#2c3e50">Hysteresis (W=5)</text>
+      <text x="81" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#475569">480x640 RGB + bool</text>
+
+      <line x1="152" y1="54" x2="178" y2="54" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="180" y="20" width="146" height="68" rx="5" fill="#e3f6eb" stroke="#227a4d" stroke-width="1.2"/>
+      <text x="253" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#165234">P2: Sampling (grid.py)</text>
+      <text x="253" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#2c3e50">Masked Block Avg</text>
+      <text x="253" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#2c3e50">Coverage &ge; 50%</text>
+      <text x="253" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#475569">60x80 RGB + bool</text>
+
+      <line x1="326" y1="40" x2="358" y2="40" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+      <line x1="326" y1="70" x2="358" y2="70" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="360" y="8" width="150" height="44" rx="5" fill="#fef3d8" stroke="#a67212" stroke-width="1.2"/>
+      <text x="435" y="25" font-family="Helvetica,Arial,sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#6b4806">P2: Quantize (palette.py)</text>
+      <text x="435" y="39" font-family="Helvetica,Arial,sans-serif" font-size="8" text-anchor="middle" fill="#4a3b14">Median-Cut (8 / 16 / 32)</text>
+
+      <rect x="360" y="60" width="212" height="44" rx="5" fill="#f3e8ff" stroke="#6c3bb3" stroke-width="1.2"/>
+      <text x="466" y="77" font-family="Helvetica,Arial,sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#4a2282">P3/P4: Shared Mask + SDF + Physics</text>
+      <text x="466" y="91" font-family="Helvetica,Arial,sans-serif" font-size="8" text-anchor="middle" fill="#3a2954">Exact Boundary EDT &bull; 4x Substeps</text>
+
+      <line x1="510" y1="30" x2="604" y2="44" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+      <line x1="572" y1="82" x2="604" y2="66" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="606" y="20" width="202" height="68" rx="5" fill="#1f2937" stroke="#0f172a" stroke-width="1.2"/>
+      <text x="707" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#f8fafc">P2: Display (renderer.py)</text>
+      <text x="707" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#cbd5e1">Nearest-Neighbor 4:3 Scaling</text>
+      <text x="707" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#cbd5e1">Player, Portal, HUD, Debug (G)</text>
+      <text x="707" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#93c5fd">1280x960 Window (16 px/cell)</text>
+    </svg>
+    <div class="caption"><b>Figure 1.</b> End-to-end <i>PixelShift</i> pipeline. Both rendering and SDF physics consume the exact same merged terrain+object boolean mask per frame, guaranteeing zero drift between visual edges and collision surfaces.</div>
+  </div>
+
+  <h2>3. Methodology (Self-Written Core)</h2>
+  <p>In compliance with course rules, core computer-vision, sampling, quantization, SDF, and contact-resolution logic are authored directly in Python/NumPy. OpenCV and Pygame handle only camera I/O, color-space conversion, windowing, and input.</p>
+
+  <h3>3.1 Background Subtraction &amp; Stabilization (P1)</h3>
+  <p>Pressing <code>K</code> averages <code>N = 6</code> empty frames into reference background <i>B</i>. Each incoming frame <i>I</i> computes a weighted squared RGB distance:</p>
+  <div class="eq">D&sup2;(y, x) = 0.30 &Delta;R&sup2; + 0.50 &Delta;G&sup2; + 0.20 &Delta;B&sup2; &ge; &tau;&sup2;</div>
+  <p>Binary noise removal uses custom separable 3&times;3 erosion and dilation (<code>morph_open</code> &times;1, <code>morph_close</code> &times;2). Replacing 9-pass 2D slicing with separable horizontal and vertical passes reduced segmentation latency from <code>48.6 ms</code> to <code>4.1–5.7 ms</code> (~8&times; faster). Across frames, a 5-frame ring buffer applies dual-threshold hysteresis: pixels turn on at &ge;3 votes and stay on until &lt;2 votes. Camera failures surface a clear non-fatal retry banner (<code>Enter</code>/<code>K</code>).</p>
+
+  <h3>3.2 Masked Block Averaging (P2)</h3>
+  <p>Each <i>b&times;b</i> block <i>i</i> counts foreground pixels <i>c<sub>i</sub> = &Sigma; M<sub>i</sub>(u,v)</i>. The cell is marked solid iff <i>c<sub>i</sub> &ge; round(0.5 b&sup2;)</i> (32 px for <i>b</i>=8). Color averaging includes <b>only</b> masked foreground pixels:</p>
+  <div class="eq"><b>C</b><sub>i</sub> = round( &Sigma; M<sub>i</sub>(u,v) <b>I</b><sub>i</sub>(u,v) / c<sub>i</sub> ), &nbsp; c<sub>i</sub> &gt; 0</div>
+  <p>To prevent <code>uint8</code> overflow and eliminate wasted work on empty sky (~85–90% of blocks), sums execute exclusively on blocks with <i>c<sub>i</sub> &gt; 0</i> using <code>uint16</code> accumulation for <i>b &le; 8</i> and <code>uint32</code> for <i>b = 16</i>.</p>
+
+  <h3>3.3 Object-Only Median-Cut Quantization (P2)</h3>
+  <p>We provide <code>median_cut</code> (default), <code>uniform</code>, and seeded <code>kmeans</code> quantizers in pure NumPy. Palettes are fitted strictly on active object cells (<code>pixel_frame[pixel_mask]</code>) so the 8/16/32-color budget is never wasted on background colors. Median-cut iteratively splits the bucket with the widest RGB channel range at its median until <i>K</i> buckets exist, mapping each active cell to its nearest centroid by squared Euclidean distance (chunked at 4,096 cells).</p>
+
+  <h3>3.4 Exact Boundary 2D SDF &amp; Physics (P3 &amp; P4)</h3>
+  <p>From the shared boolean mask, we extract all 4-connected boundary cells (solid next to empty and vice versa). Empty cells compute exact Euclidean distance <i>d<sub>out</sub></i> to the nearest solid boundary cell; solid cells compute <i>d<sub>in</sub></i> to the nearest empty boundary cell:</p>
+  <div class="eq" style="break-inside:avoid;">&phi;(p) = +max(0, d<sub>out</sub> &minus; 0.5) [empty]<br>&minus;max(0, d<sub>in</sub> &minus; 0.5) [solid]</div>
+  <p>The 0.5-cell shift places the zero-isosurface cleanly on cell borders. Empty masks safely return <code>+1000.0</code>. At runtime, bilinear <code>sample_sdf(x, y)</code> and central-difference <code>sample_gradient(x, y)</code> (&epsilon;=0.5) drive 4 sub-steps and up to 4 iterative penetration projections per frame (<code>x += n(r&minus;&phi;)</code> when <code>&phi; &lt; r</code>). A 0.14-cell downward probe stabilizes idle grounding without jitter or sinking. Jumping (<code>Space</code>) fires only when grounded (no double jump); reaching the portal triggers victory, falling triggers respawn, and <code>R</code> resets the level.</p>
+
+  <h2>4. Validation &amp; Experiments</h2>
+  <p>Experiments ran inside <code>.venv</code> on macOS (Python 3.9.6, NumPy 2.0.2, OpenCV 5.1.0.95, pygame-ce 2.5.6). All 8 automated tests in <code>tests/test_pixelshift.py</code> pass in <b>0.479 s</b>, confirming data contracts, segmentation activation/removal, zero background bleed, palette limits, SDF sign invariants, 5-second flat resting without sinking, immediate falling when blocks vanish, single-jump enforcement, unjumpable chasm width, and portal victory with one bridge.</p>
+
+  <div class="callout">
+    <b>Note on Pending Physical Webcam Data:</b> Synthetic tests verify every algorithm and contract. Before final SCeLE submission, capture real webcam footage (5 bright + 5 dim frames with manual masks) for Section 4.2 and run a 60-second live webcam benchmark (<code>main.py --mode camera --benchmark-seconds 60</code>) for Section 4.5.
+  </div>
+
+  <h3>4.1 Visual-to-Physics Alignment (WBS 5.2)</h3>
+  <p>Dropping the character onto three distinct mock block positions produced zero alignment drift between the visible block top edge and the character's bottom contact point (requirement: &le;1.0 cell):</p>
+  <div class="table-cap"><b>Table 1.</b> Visual top edge vs. SDF contact foot height across three object positions.</div>
+  <table>
+    <thead><tr><th>Object Position</th><th class="num">Visual Top</th><th class="num">Foot (y+r)</th><th class="num">Error (cells)</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><code>left_block</code></td><td class="num">42.00</td><td class="num">42.00</td><td class="num">0.000</td><td>PASS</td></tr>
+      <tr><td><code>center_block</code></td><td class="num">40.00</td><td class="num">40.00</td><td class="num">0.000</td><td>PASS</td></tr>
+      <tr><td><code>right_block</code></td><td class="num">42.00</td><td class="num">42.00</td><td class="num">0.000</td><td>PASS</td></tr>
+    </tbody>
+  </table>
+
+  <div class="fig">
+    <img src="../results/alignment/alignment_2_center_block.png" alt="Alignment check center block">
+    <div class="caption"><b>Figure 2.</b> WBS 5.2 debug overlay on <code>center_block</code>. The yellow contact dot and cyan SDF normal sit flush on the block top border (<code>selisih = 0.000 sel</code>).</div>
+  </div>
+
+  <h3>4.2 Segmentation IoU Evaluation (WBS 6.1)</h3>
+  <p>On synthetic bright (1.15&times; gain, &sigma;=4.0 noise) and dim (0.52&times; gain, &sigma;=6.0 noise) 5-frame sequences (&tau;=32.0), mean IoU was <b>1.0000</b> in both conditions with average segmentation latency of <b>5.71 ms</b> (bright, 175.1 FPS) and <b>4.14 ms</b> (dim, 241.5 FPS). Real webcam lighting introduces shadows and exposure drift, so final evaluation should rerun <code>run_segmentation_eval.py --npz &lt;real.npz&gt;</code>.</p>
+
+  <div class="fig span-all">
+    <img src="../results/visual_eval/compare_blocks_4_8_16.png" alt="Block size comparison 4 8 16">
+    <div class="caption"><b>Figure 3.</b> WBS 6.2 block-size sweep (4, 8, and 16 px at a 16-color palette) on the shared 60-frame recording. Block 8 px yields the best trade-off between retro clarity, smooth-enough slopes, and rendering cost (5.73 ms total).</div>
+  </div>
+
+  <div class="fig span-all">
+    <img src="../results/visual_eval/compare_palettes_gradient.png" alt="Palette comparison 8 16 32 gradient">
+    <div class="caption"><b>Figure 4.</b> WBS 6.2 palette sweep (8, 16, and 32 colors at 8 px blocks) on the gradient stress test. At 8 colors, blue/red gradients visibly band; at 16 colors, primary gradients smooth out while merging the small pink accent; at 32 colors, both gradients and accents are preserved.</div>
+  </div>
+
+  <h3>4.3 Visual Quality &amp; Timing Sweep (WBS 6.2)</h3>
+  <div class="table-cap"><b>Table 2.</b> Average rendering timings across block and palette sweeps (60 shared frames, <code>median_cut</code>).</div>
+  <table>
+    <thead><tr><th>Blk</th><th class="num">Pal</th><th class="num">Cells</th><th class="num">Sample</th><th class="num">Quant</th><th class="num">Draw</th><th class="num">Total (ms)</th></tr></thead>
+    <tbody>
+      <tr><td>4 px</td><td class="num">16</td><td class="num">1440.1</td><td class="num">3.19</td><td class="num">1.52</td><td class="num">4.58</td><td class="num">9.29</td></tr>
+      <tr><td>8 px</td><td class="num">16</td><td class="num">359.7</td><td class="num">1.73</td><td class="num">0.44</td><td class="num">3.56</td><td class="num">5.73</td></tr>
+      <tr><td>16 px</td><td class="num">16</td><td class="num">96.3</td><td class="num">1.56</td><td class="num">0.26</td><td class="num">3.95</td><td class="num">5.77</td></tr>
+      <tr><td>8 px</td><td class="num">8</td><td class="num">359.7</td><td class="num">2.11</td><td class="num">0.65</td><td class="num">4.57</td><td class="num">7.33</td></tr>
+      <tr><td>8 px</td><td class="num">16</td><td class="num">359.7</td><td class="num">2.79</td><td class="num">0.82</td><td class="num">6.47</td><td class="num">10.08</td></tr>
+      <tr><td>8 px</td><td class="num">32</td><td class="num">359.7</td><td class="num">2.09</td><td class="num">0.50</td><td class="num">4.39</td><td class="num">6.98</td></tr>
+    </tbody>
+  </table>
+  <p>Simple 3-object scenes saturate around ~6 unique colors under median-cut regardless of <i>K</i>, so <code>compare_palettes_gradient.png</code> (Figure 4) isolates palette quantization fidelity. Notably, doubling resolution to 4&times;4 blocks quadruples active cells (1440 vs. 360) yet keeps total render time under 10 ms.</p>
+
+  <h3>4.4 Contact Accuracy: SDF vs. AABB (WBS 6.3)</h3>
+  <p>Across 30 labeled boundary points (10 flat, 10 slope, 10 chasm corner) at radius 1.5 cells, SDF agreed perfectly with high-resolution geometric ground truth (<b>0/30 errors, 100.0%</b>). The AABB baseline failed on <b>8/30 points (73.3%)</b>—all near outer diagonal chasm corners where the box protrudes <i>r(&radic;2&minus;1) &approx; 0.62</i> cells beyond the circular body.</p>
+  <div class="fig">
+    <img src="../results/contact_eval/contact_eval_summary.png" alt="SDF vs AABB error comparison">
+    <div class="caption"><b>Figure 5.</b> Error counts across 30 labeled points in <code>contact_eval.csv</code>. SDF eliminates all false-positive corner collisions near the chasm.</div>
+  </div>
+
+  <h3>4.5 End-to-End Performance Profiling (P5)</h3>
+  <div class="table-cap"><b>Table 3.</b> Per-frame timings over 60 headless mock frames (<code>block=8</code>, <code>palette=16</code>).</div>
+  <table>
+    <thead><tr><th>Pipeline Stage</th><th class="num">Mean (ms)</th><th class="num">Min</th><th class="num">Max</th><th class="num">Share</th></tr></thead>
+    <tbody>
+      <tr><td>Vision (mock read)</td><td class="num">0.20</td><td class="num">0.13</td><td class="num">0.93</td><td class="num">1.4%</td></tr>
+      <tr><td>Grid sampling</td><td class="num">2.47</td><td class="num">1.80</td><td class="num">9.46</td><td class="num">17.5%</td></tr>
+      <tr><td>Palette quantization</td><td class="num">0.69</td><td class="num">0.52</td><td class="num">1.58</td><td class="num">4.9%</td></tr>
+      <tr><td>SDF computation</td><td class="num">5.64</td><td class="num">4.09</td><td class="num">9.61</td><td class="num">39.9%</td></tr>
+      <tr><td>Physics step</td><td class="num">0.16</td><td class="num">0.12</td><td class="num">0.29</td><td class="num">1.1%</td></tr>
+      <tr><td>Pygame render</td><td class="num">4.99</td><td class="num">3.91</td><td class="num">7.14</td><td class="num">35.3%</td></tr>
+      <tr class="bold"><td>Total (headless mock)</td><td class="num">14.14</td><td class="num">11.23</td><td class="num">26.43</td><td class="num">~70.7 FPS</td></tr>
+    </tbody>
+  </table>
+  <p>Adding the measured segmentation time (4.14–5.71 ms) gives an estimated <b>~19.1 ms/frame (~52 FPS)</b>, exceeding the 30 FPS goal. Before optimization, prototypes ran at 24.4 FPS (<code>sample=13.0 ms</code>, <code>draw=23.0 ms</code>, <code>seg=35–49 ms</code>). Active-cell-only sampling with <code>uint16</code> sums, separable morphology, cached HUD overlays, and colorkey RGB blitting produced a ~3&times; overall speedup.</p>
+
+  <h2>5. Limitations &amp; Future Work</h2>
+  <ul>
+    <li><b>Lighting sensitivity:</b> Ambient exposure changes invalidate the stored background, requiring recalibration via <code>K</code>.</li>
+    <li><b>Occlusion &amp; hands:</b> Overlapping objects merge into one silhouette, and hands entering the frame register as solid blocks.</li>
+    <li><b>Sliding carry:</b> Moving a book beneath the character updates terrain position immediately without horizontal friction carry.</li>
+    <li><b>Future work:</b> Adaptive per-pixel background models, moving-platform carry velocity, multi-level stages, and optional fiducial markers.</li>
+  </ul>
+
+  <h2>6. Conclusion</h2>
+  <p><i>PixelShift</i> demonstrates that a custom, fully interpretable NumPy pipeline can transform physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, and real-time throughput above 50 FPS estimated end-to-end. Remaining pre-submission steps are live webcam validation (bright/dim IoU + 60 s FPS), final team review, demo video recording, and ZIP packaging.</p>
+
+  <h2>References &amp; Attribution</h2>
+  <p class="footer-note" style="border-top:none; padding-top:0; margin-top:0;">
+    [1] Course Specification: <i>Final-Project.pdf</i>, Sections 2 and 4–7.<br>
+    [2] Interaction Inspiration: <code>@gazisj</code>, Instagram Reel <code>DgK23-ARbzS</code>.<br>
+    [3] Libraries: Python, NumPy (2.0.2), OpenCV (<code>opencv-python</code> 5.1.0.95), <code>pygame-ce</code> (2.5.6).<br>
+    [4] <b>External Assistance Disclosure:</b> Starter templates, refactored module implementations (<code>vision/</code>, <code>rendering/</code>, <code>game/</code>, <code>main.py</code>), tests, experiment scripts, and this draft report were prepared with assistance from an AI coding assistant. Because Firos and Kasa became unavailable, Nanda consolidated and verified the codebase locally prior to final physical webcam experiments and video recording.
+  </p>
+
+</div>
+</body>
+</html>

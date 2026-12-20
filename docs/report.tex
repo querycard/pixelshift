@@ -1,0 +1,128 @@
+\documentclass[sigconf]{acmart}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+
+\title{PixelShift: Real-Time Webcam-to-Pixel-Art Platformer with Shared Signed Distance Field Collision}
+
+\author{Nanda}
+\affiliation{\institution{PixelShift Team}}
+\author{Firos}
+\affiliation{\institution{PixelShift Team}}
+\author{Kasa}
+\affiliation{\institution{PixelShift Team}}
+
+\begin{document}
+\begin{abstract}
+PixelShift is a single-player 2D platformer in which physical objects placed before a fixed webcam become solid, color-faithful pixel-art terrain. We implement core algorithms from scratch in Python and NumPy: weighted RGB background subtraction with separable 3$\times$3 morphology and hysteresis stabilization; masked block averaging that excludes background pixels from block colors paired with object-only median-cut palette quantization (8/16/32 colors) and nearest-neighbor 4:3 rendering; and a 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision. On a 640$\times$480 stream downsampled to 80$\times$60 (8$\times$8 blocks, 16 colors) and displayed at 1280$\times$960, the headless pipeline averages 14.14~ms/frame ($\sim$70.7~FPS; $\sim$52~FPS estimated with segmentation), with 0.000-cell visual-to-physics alignment error and 0/30 SDF contact errors versus 8/30 for AABB.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+Inspired by webcam-driven platformers (\texttt{@gazisj}, Instagram Reel \texttt{DgK23-ARbzS}), PixelShift turns everyday desk items (books, boxes, bottles) into bridges across an unjumpable digital chasm. Players calibrate the empty camera frame (\texttt{K}), arrange objects in front of the lens, move with \texttt{A}/\texttt{D} and \texttt{Space}, and reach the portal on the right ledge. Lifting a physical object removes its platform immediately, causing the character to fall. The two central engineering goals are (1) preserving true object color without background bleed and (2) guaranteeing identical terrain boundaries for rendering and physics.
+
+\section{Architecture and Data Contract}
+All frame sources (\texttt{camera}, \texttt{mock}, \texttt{replay}) implement a unified \texttt{BaseFrameSource} interface producing \texttt{frame} $\in \mathbb{Z}_{256}^{480\times 640\times 3}$ (RGB) and \texttt{mask} $\in \{0,1\}^{480\times 640}$ using top-left $[y,x]$ indexing. Module B downsamples the stream into an $80\times 60$ grid (\texttt{pixel\_frame}, \texttt{pixel\_mask}) and merges it with the fixed arena ledges so rendering and SDF physics share one exact boolean grid. Display output renders at $1280\times 960$ (4:3) via nearest-neighbor scaling (\texttt{pygame.transform.scale}), never smooth interpolation. Arena geometry scales proportionally for block sizes $b \in \{4, 8, 16\}$.
+
+\section{Methodology}
+\subsection{Background Subtraction and Stabilization (P1)}
+Calibration averages $N=6$ empty frames into background $B$. For frame $I$, foreground pixels satisfy:
+\begin{equation}
+D^2(y,x) = 0.30\,\Delta R^2 + 0.50\,\Delta G^2 + 0.20\,\Delta B^2 \ge \tau^2.
+\end{equation}
+Separable 3$\times$3 binary erosion and dilation (\texttt{open}$\times 1$, \texttt{close}$\times 2$) suppress noise and pinholes. Temporal hysteresis over $W=5$ frames activates at $\ge 3$ votes and releases below $2$ votes.
+
+\subsection{Masked Block Averaging and Palette Quantization (P2)}
+Each $b\times b$ block $i$ with foreground count $c_i = \sum M_i(u,v)$ becomes solid iff $c_i \ge \operatorname{round}(0.5 b^2)$. Only foreground pixels contribute to its color:
+\begin{equation}
+\mathbf{C}_i = \operatorname{round}\!\left(\frac{\sum_{u,v} M_i(u,v)\,\mathbf{I}_i(u,v)}{c_i}\right), \quad c_i > 0.
+\end{equation}
+Active cells are accumulated exclusively using \texttt{uint16} sums for $b\le 8$ (avoiding \texttt{uint8} overflow) and \texttt{uint32} for $b=16$. Adaptive \texttt{median\_cut} quantization fits $K \in \{8, 16, 32\}$ colors solely on active object cells, preventing background colors from exhausting the palette.
+
+\subsection{2D SDF and Physics Response (P3 \& P4)}
+We extract 4-connected boundary cells from the shared terrain+object mask and compute exact Euclidean distances $d_{\text{out}}$ (empty) and $d_{\text{in}}$ (solid), shifted by $0.5$ cells so $\phi=0$ sits on cell edges. Bilinear interpolation and central-difference gradients guide 4 sub-steps and 4 iterative penetration projections per frame. Single-jump gating prevents mid-air double jumps; portal overlap wins and out-of-bounds falls respawn.
+
+\section{Experiments and Results}
+All 8 unit tests in \texttt{tests/test\_pixelshift.py} pass in 0.479~s. Note: live webcam captures with manual ground-truth IoU masks and 60-second camera FPS logs remain to be captured before final submission.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/alignment/alignment_2_center_block.png}
+\caption{WBS 5.2 alignment verification on \texttt{center\_block}. The character rests flush on the quantized block edge with 0.000-cell error; the yellow dot and cyan arrow show the SDF contact point and outward normal.}
+\label{fig:align}
+\end{figure}
+
+\begin{table}[t]
+\caption{WBS 6.2 Visual Evaluation (60 shared frames, median-cut).}
+\label{tab:visual}
+\centering
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Block & Pal. & Cells & Sample & Quant. & Total (ms) \\
+\midrule
+4  & 16 & 1440.1 & 3.19 & 1.52 & 9.29 \\
+8  & 16 &  359.7 & 1.73 & 0.44 & 5.73 \\
+16 & 16 &   96.3 & 1.56 & 0.26 & 5.77 \\
+8  &  8 &  359.7 & 2.11 & 0.65 & 7.33 \\
+8  & 16 &  359.7 & 2.79 & 0.82 & 10.08 \\
+8  & 32 &  359.7 & 2.09 & 0.50 & 6.98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/visual_eval/compare_blocks_4_8_16.png}
+\caption{Side-by-side comparison across block sizes 4, 8, and 16~px (16-color palette). Block 8~px balances crisp slope readability and fast rendering.}
+\label{fig:blocks}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/visual_eval/compare_palettes_gradient.png}
+\caption{Palette sweep (8, 16, 32 colors at 8~px blocks) on the gradient stress scene, showing banding at 8 colors versus preserved accents at 32 colors.}
+\label{fig:palettes}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/contact_eval/contact_eval_summary.png}
+\caption{WBS 6.3 comparison across 30 boundary points: SDF achieves 0/30 errors vs.\ 8/30 false positives for AABB at chasm corners.}
+\label{fig:contact}
+\end{figure}
+
+\begin{table}[t]
+\caption{End-to-End Profiling (60 frames, headless mock, $b=8$, $K=16$).}
+\label{tab:perf}
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Stage & Mean (ms) & Min & Max \\
+\midrule
+Vision (mock read)   & 0.20 & 0.13 & 0.93 \\
+Grid sampling        & 2.47 & 1.80 & 9.46 \\
+Palette quantization & 0.69 & 0.52 & 1.58 \\
+SDF computation      & 5.64 & 4.09 & 9.61 \\
+Physics step         & 0.16 & 0.12 & 0.29 \\
+Pygame render        & 4.99 & 3.91 & 7.14 \\
+\midrule
+\textbf{Total}       & \textbf{14.14} & \textbf{11.23} & \textbf{26.43} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Alignment (WBS 5.2):} All three block positions (\texttt{left}, \texttt{center}, \texttt{right}) recorded 0.000-cell error (Figure~\ref{fig:align}).
+\textbf{Segmentation (WBS 6.1, synthetic):} Bright ($1.15\times$ gain) and dim ($0.52\times$ gain) synthetic tests yielded mean IoU = 1.0000 at 5.71~ms and 4.14~ms per frame, respectively; live webcam tests with manual ground-truth masks must be added prior to submission.
+\textbf{Visual \& Contact (WBS 6.2--6.3):} Table~\ref{tab:visual} and Figures~\ref{fig:blocks}--\ref{fig:contact} show that 8$\times$8 blocks offer optimal visual-performance balance, 32-color palettes preserve subtle gradients, and SDF eliminates all 8 AABB corner false positives.
+\textbf{Profiling (P5):} Table~\ref{tab:perf} shows 14.14~ms/frame (70.7~FPS) headless; adding $\sim$5~ms segmentation gives $\sim$52~FPS, beating the 30~FPS goal.
+
+\section{Limitations and Future Work}
+Ambient lighting changes require recalibration (\texttt{K}). Overlapping objects merge into one silhouette, hands may register as solid terrain, and shifting a block beneath the player does not yet transfer horizontal friction velocity. Future work includes adaptive background updates, moving-platform carry, and multi-level progression.
+
+\section{Attribution and Disclosure}
+Course guide: \emph{Final-Project.pdf} (Sections 2, 4--7). Inspiration: \texttt{@gazisj} (Instagram Reel \texttt{DgK23-ARbzS}). Libraries: Python, NumPy, OpenCV, \texttt{pygame-ce}. \textbf{External assistance:} Implementation, tests, experiment scripts, and this draft report were prepared with assistance from an AI coding assistant.
+
+\end{document}
