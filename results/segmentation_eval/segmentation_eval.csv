@@ -1,0 +1,11 @@
+condition,frame_idx,iou,time_ms,est_fps,data_source
+bright,0,1.0,9.585,104.3,synthetic
+bright,1,1.0,6.271,159.5,synthetic
+bright,2,1.0,4.206,237.8,synthetic
+bright,3,1.0,4.453,224.6,synthetic
+bright,4,1.0,4.032,248.0,synthetic
+dim,0,1.0,3.948,253.3,synthetic
+dim,1,1.0,4.265,234.5,synthetic
+dim,2,1.0,4.073,245.5,synthetic
+dim,3,1.0,4.779,209.2,synthetic
+dim,4,1.0,3.647,274.2,synthetic
