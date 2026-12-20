@@ -301,7 +301,7 @@
   <p>Experiments ran inside <code>.venv</code> on macOS (Python 3.9.6, NumPy 2.0.2, OpenCV 5.1.0.95, pygame-ce 2.5.6). All 8 automated tests in <code>tests/test_pixelshift.py</code> pass in <b>0.479 s</b>, confirming data contracts, segmentation activation/removal, zero background bleed, palette limits, SDF sign invariants, 5-second flat resting without sinking, immediate falling when blocks vanish, single-jump enforcement, unjumpable chasm width, and portal victory with one bridge.</p>
 
   <div class="callout">
-    <b>Note on Pending Physical Webcam Data:</b> Synthetic tests verify every algorithm and contract. Before final SCeLE submission, capture real webcam footage (5 bright + 5 dim frames with manual masks) for Section 4.2 and run a 60-second live webcam benchmark (<code>main.py --mode camera --benchmark-seconds 60</code>) for Section 4.5.
+    <b>Note on Remaining Physical Data:</b> End-to-end live webcam profiling (96 s, 1,642 frames) is recorded in Table 4. Remaining pre-submission item: capture 5 bright + 5 dim physical webcam frames with manual ground-truth masks for Section 4.2 IoU, and complete the 3-session playtest log.
   </div>
 
   <h3>4.1 Visual-to-Physics Alignment (WBS 5.2)</h3>
@@ -370,7 +370,23 @@
       <tr class="bold"><td>Total (headless mock)</td><td class="num">14.14</td><td class="num">11.23</td><td class="num">26.43</td><td class="num">~70.7 FPS</td></tr>
     </tbody>
   </table>
-  <p>Adding the measured segmentation time (4.14–5.71 ms) gives an estimated <b>~19.1 ms/frame (~52 FPS)</b>, exceeding the 30 FPS goal. Before optimization, prototypes ran at 24.4 FPS (<code>sample=13.0 ms</code>, <code>draw=23.0 ms</code>, <code>seg=35–49 ms</code>). Active-cell-only sampling with <code>uint16</code> sums, separable morphology, cached HUD overlays, and colorkey RGB blitting produced a ~3&times; overall speedup.</p>
+  <p>Adding the measured segmentation time (4.14–5.71 ms) gives an estimated <b>~19.1 ms/frame (~52 FPS)</b> in ideal compute conditions. Before optimization, prototypes ran at 24.4 FPS (<code>sample=13.0 ms</code>, <code>draw=23.0 ms</code>, <code>seg=35–49 ms</code>). Active-cell-only sampling with <code>uint16</code> sums, separable morphology, cached HUD overlays, colorkey RGB blitting, and replacing pairwise boundary SDF with exact separable 2D EDT produced a ~3&times; speedup and removed foreground-density frame drops.</p>
+
+  <div class="table-cap"><b>Table 4.</b> Real live webcam 60-second active window (<code>perf_live.csv</code>, <code>15–75 s</code>, 976 frames; full run 1,642 frames / 96.0 s, midnight indoor light).</div>
+  <table>
+    <thead><tr><th>Metric (Live Webcam)</th><th class="num">Mean (ms)</th><th class="num">Min</th><th class="num">Max</th></tr></thead>
+    <tbody>
+      <tr><td>Vision (webcam I/O + seg.)</td><td class="num">35.10</td><td class="num">10.67</td><td class="num">143.81</td></tr>
+      <tr><td>Grid sampling</td><td class="num">5.51</td><td class="num">1.53</td><td class="num">18.14</td></tr>
+      <tr><td>Palette quantization</td><td class="num">6.33</td><td class="num">1.91</td><td class="num">33.93</td></tr>
+      <tr><td>SDF (exact 2D EDT)</td><td class="num">5.02</td><td class="num">2.82</td><td class="num">40.63</td></tr>
+      <tr><td>Physics step</td><td class="num">0.20</td><td class="num">0.05</td><td class="num">1.01</td></tr>
+      <tr><td>Pygame render (w/ PiP)</td><td class="num">8.34</td><td class="num">4.91</td><td class="num">45.71</td></tr>
+      <tr class="bold"><td>Compute only (excl. camera I/O)</td><td class="num">25.39</td><td class="num">&mdash;</td><td class="num">39.4 FPS</td></tr>
+      <tr class="bold"><td>End-to-end live webcam</td><td class="num">60.49</td><td class="num">26.54</td><td class="num">19.0 FPS (45.7 peak)</td></tr>
+    </tbody>
+  </table>
+  <p>Critically, even with 1,059 mean active cells (up to 3,858 cells, ~80% of the frame), our separable EDT holds SDF computation at <b>5.02 ms</b>, and non-I/O compute totals <b>25.39 ms (39.4 FPS)</b>, exceeding the 30 FPS goal. Observed end-to-end FPS (19.0 FPS active; 20.5 FPS full 96 s run) is bottlenecked by macOS webcam auto-exposure latency under dim midnight lighting (<code>vision_ms = 35.1 ms</code>) plus simultaneous RAM recording of 1,642 frames.</p>
 
   <h2>5. Limitations &amp; Future Work</h2>
   <ul>

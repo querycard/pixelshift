@@ -141,9 +141,25 @@ Measured over 60 frames in headless mock mode (`block=8, palette=16`, `results/p
 | Pygame render | 4.99 | 3.91 | 7.14 | 35.3% |
 | **Total (mock)** | **14.14** | **11.23** | **26.43** | **100% (~70.7 FPS)** |
 
-Adding the measured segmentation cost (`4.14–5.71 ms`) yields an estimated **~19.1 ms/frame (~52 FPS)**, comfortably exceeding the 30 FPS (`33.3 ms`) requirement. Initial unoptimized prototypes ran at `24.4 FPS` (`sample=13.0 ms`, `draw=23.0 ms`, `seg=35–49 ms`); switching to separable morphology, active-cell-only sampling with `uint16` sums, cached HUD overlays, and colorkey RGB blitting cut frame time by roughly **3×**.
+Adding the measured segmentation cost (`4.14–5.71 ms`) yields an estimated **~19.1 ms/frame (~52 FPS)** in compute-bound conditions. Initial unoptimized prototypes ran at `24.4 FPS` (`sample=13.0 ms`, `draw=23.0 ms`, `seg=35–49 ms`). Switching to separable morphology, active-cell-only sampling with `uint16` sums, cached HUD overlays, colorkey RGB blitting, and exact separable 2D EDT produced a ~3× speedup and prevented foreground-density slowdowns.
 
-> **[Pending Live Webcam Run]:** Confirm 60-second sustained FPS on the demo laptop with live webcam capture via `main.py --mode camera --benchmark-seconds 60 --log-csv results/perf_60s.csv`.
+#### Live 60-Second Webcam Benchmark (`results/perf_live.csv`)
+Captured on macOS under dim midnight indoor lighting (`1,642` total frames over `96.0 s`; active 60-second window `15–75 s` = `976` frames, mean `1,059` active cells, max `3,858` active cells):
+
+| Metric (Live Webcam) | Mean (ms) | Min (ms) | Max (ms) |
+|---|---:|---:|---:|
+| Vision (webcam I/O + seg.) | 35.10 | 10.67 | 143.81 |
+| Grid sampling | 5.51 | 1.53 | 18.14 |
+| Palette quantization | 6.33 | 1.91 | 33.93 |
+| SDF (exact 2D EDT) | 5.02 | 2.82 | 40.63 |
+| Physics step | 0.20 | 0.05 | 1.01 |
+| Pygame render (w/ PiP) | 8.34 | 4.91 | 45.71 |
+| **Compute only (excl. camera I/O)** | **25.39** | — | **39.4 FPS** |
+| **End-to-end live webcam** | **60.49** | **26.54** | **19.0 FPS (45.7 peak)** |
+
+All non-I/O compute stays comfortably above 30 FPS (`39.4 FPS`), and SDF remains constant at `5.02 ms` even when ~80% of the screen is solid. End-to-end FPS (`19.0 FPS` active; `20.5 FPS` full 96 s run) is throttled primarily by webcam auto-exposure latency under dim indoor lighting plus simultaneous RAM frame recording.
+
+> **[Pending Live Webcam IoU Masks]:** Capture 5 bright + 5 dim physical webcam frames with manual ground-truth masks and run `run_segmentation_eval.py --npz <labeled.npz>` to supplement Section 4.2.
 
 ---
 

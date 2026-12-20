@@ -6,6 +6,7 @@ melalui satu antarmuka frame source yang identik untuk mode kamera, mock, dan re
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import csv
 import os
 import time
@@ -61,6 +62,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--coverage", type=float, default=DEFAULT_COVERAGE_THRESHOLD)
     parser.add_argument("--debug", action="store_true", help="Aktifkan overlay grid dan SDF sejak awal")
     parser.add_argument("--record", type=str, default=None, help="Simpan frame & mask ke file .npz")
+    parser.add_argument(
+        "--max-record-frames",
+        type=int,
+        default=180,
+        help="Batas frame terakhir yang disimpan agar file .npz ringan dan cepat ditulis (0 = tanpa batas)",
+    )
     parser.add_argument("--log-csv", type=str, default=None, help="Catat metrik waktu per frame ke CSV")
     parser.add_argument("--benchmark-seconds", type=float, default=0.0, help="Berhenti otomatis setelah N detik")
     parser.add_argument("--max-frames", type=int, default=0, help="Berhenti otomatis setelah N frame")
@@ -118,8 +125,8 @@ def main() -> None:
             ]
         )
 
-    rec_frames: list[np.ndarray] = []
-    rec_masks: list[np.ndarray] = []
+    rec_frames: deque[np.ndarray] = deque(maxlen=args.max_record_frames if args.max_record_frames > 0 else None)
+    rec_masks: deque[np.ndarray] = deque(maxlen=args.max_record_frames if args.max_record_frames > 0 else None)
     shot_dir = Path(args.screenshot_dir)
 
     start_time = time.perf_counter()
@@ -316,10 +323,11 @@ def main() -> None:
         if args.record and rec_frames:
             rec_path = Path(args.record)
             rec_path.parent.mkdir(parents=True, exist_ok=True)
+            print(f"[INFO] Menyimpan rekaman ({len(rec_frames)} frame) ke {rec_path}...")
             np.savez_compressed(
                 rec_path,
-                frames=np.stack(rec_frames, axis=0),
-                masks=np.stack(rec_masks, axis=0),
+                frames=np.stack(list(rec_frames), axis=0),
+                masks=np.stack(list(rec_masks), axis=0),
             )
             print(f"[OK] Rekaman disimpan: {rec_path} ({len(rec_frames)} frame)")
         source.close()
