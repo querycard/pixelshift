@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>PixelShift Report (Draft)</title>
+<title>PixelShift Report (Draft - Black &amp; White)</title>
 <style>
   @page {
     size: letter;
@@ -13,14 +13,15 @@
     font-family: "Times New Roman", Georgia, "Liberation Serif", serif;
     font-size: 9.5pt;
     line-height: 1.32;
-    color: #14181f;
+    color: #000000;
+    background: #ffffff;
     margin: 0;
   }
   .title-block {
     text-align: center;
-    margin-bottom: 14pt;
-    border-bottom: 1px solid #d0d7de;
-    padding-bottom: 10pt;
+    margin-bottom: 12pt;
+    border-bottom: 1.2pt solid #000000;
+    padding-bottom: 9pt;
   }
   .tag {
     display: inline-block;
@@ -28,10 +29,9 @@
     font-size: 7.2pt;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    background: #fff4cc;
-    color: #6b4c00;
-    border: 1px solid #e6c656;
-    border-radius: 3px;
+    background: #ffffff;
+    color: #000000;
+    border: 0.8pt solid #000000;
     padding: 2px 7px;
     margin-bottom: 6pt;
   }
@@ -40,16 +40,17 @@
     line-height: 1.16;
     margin: 4pt 0 6pt 0;
     font-weight: 700;
+    color: #000000;
   }
   .authors {
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-size: 9pt;
-    color: #2c3542;
+    color: #000000;
     margin-bottom: 3pt;
   }
   .meta {
     font-size: 7.8pt;
-    color: #5c6675;
+    color: #333333;
     font-family: "Helvetica Neue", Arial, sans-serif;
   }
   .columns {
@@ -69,8 +70,9 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
+    color: #000000;
     margin: 11pt 0 4pt 0;
-    border-bottom: 0.7pt solid #cbd2d9;
+    border-bottom: 0.8pt solid #000000;
     padding-bottom: 1.5pt;
     break-after: avoid;
   }
@@ -78,6 +80,7 @@
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-size: 9pt;
     font-weight: 700;
+    color: #000000;
     margin: 7pt 0 2.5pt 0;
     break-after: avoid;
   }
@@ -87,29 +90,34 @@
   code {
     font-family: "Menlo", "Consolas", monospace;
     font-size: 7.6pt;
-    background: #f3f5f8;
-    padding: 0.5px 3px;
-    border-radius: 2px;
+    color: #000000;
+    background: #f2f2f2;
+    border: 0.4pt solid #cccccc;
+    padding: 0 2.5px;
   }
   .eq {
     font-family: "Times New Roman", Georgia, serif;
     font-style: italic;
     text-align: center;
-    background: #f7f9fc;
-    border-left: 2pt solid #3b6ea5;
+    color: #000000;
+    background: #ffffff;
+    border-top: 0.6pt solid #000000;
+    border-bottom: 0.6pt solid #000000;
     padding: 4pt 6pt;
     margin: 5pt 0 6pt 0;
-    font-size: 8.4pt;
+    font-size: 8.5pt;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .callout {
-    background: #fff9e6;
-    border: 0.7pt solid #e4c96b;
+    background: #ffffff;
+    border: 0.8pt solid #000000;
+    border-left: 2.5pt solid #000000;
     padding: 5pt 7pt;
     margin: 6pt 0;
     font-size: 8.1pt;
     line-height: 1.28;
+    color: #000000;
     break-inside: avoid;
   }
   table {
@@ -118,22 +126,30 @@
     font-size: 7.7pt;
     margin: 4pt 0 6pt 0;
     font-family: "Helvetica Neue", Arial, sans-serif;
+    border-top: 1.1pt solid #000000;
+    border-bottom: 1.1pt solid #000000;
     break-inside: avoid;
   }
   th {
-    background: #1f2937;
-    color: #ffffff;
-    font-weight: 600;
+    background: #ffffff;
+    color: #000000;
+    font-weight: 700;
     padding: 3.5pt 4pt;
     text-align: left;
+    border-bottom: 0.8pt solid #000000;
   }
   th.num, td.num { text-align: right; }
   td {
-    border-bottom: 0.5pt solid #d8dee6;
+    border-bottom: 0.4pt solid #bbbbbb;
     padding: 3pt 4pt;
+    color: #000000;
   }
-  tr:nth-child(even) td { background: #f8fafc; }
-  tr.bold td { font-weight: 700; background: #eef3f9; border-top: 1pt solid #6b7b90; }
+  tr.bold td {
+    font-weight: 700;
+    background: #f2f2f2;
+    border-top: 0.8pt solid #000000;
+    border-bottom: none;
+  }
   .fig {
     margin: 7pt 0 8pt 0;
     text-align: center;
@@ -142,26 +158,27 @@
   .fig img {
     max-width: 100%;
     height: auto;
-    border: 0.6pt solid #cbd2d9;
+    border: 0.7pt solid #000000;
   }
   .caption {
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-size: 7.6pt;
     line-height: 1.26;
-    color: #364152;
+    color: #111111;
     text-align: left;
     margin-top: 3pt;
   }
-  .caption b { color: #14181f; }
+  .caption b { color: #000000; }
   .arch-svg {
     width: 100%;
-    border: 0.6pt solid #cbd2d9;
-    background: #f9fbfd;
+    border: 0.8pt solid #000000;
+    background: #ffffff;
     padding: 4pt;
   }
   .abstract-box {
-    background: #f4f6f9;
-    border-left: 2.5pt solid #1f2937;
+    background: #ffffff;
+    border: 0.6pt solid #000000;
+    border-left: 2.5pt solid #000000;
     padding: 6pt 9pt;
     margin-bottom: 8pt;
   }
@@ -174,13 +191,13 @@
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-size: 7.8pt;
     margin: 6pt 0 2pt 0;
-    color: #243040;
+    color: #000000;
     break-after: avoid;
   }
   .footer-note {
     font-size: 7.6pt;
-    color: #4b5563;
-    border-top: 0.6pt solid #cbd2d9;
+    color: #111111;
+    border-top: 0.6pt solid #000000;
     padding-top: 5pt;
     margin-top: 8pt;
   }
@@ -219,42 +236,42 @@
     <svg class="arch-svg" viewBox="0 0 820 112" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/>
         </marker>
       </defs>
-      <rect x="10" y="20" width="142" height="68" rx="5" fill="#e0edff" stroke="#2b5d9a" stroke-width="1.2"/>
-      <text x="81" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#173a66">P1: Vision (vision/)</text>
-      <text x="81" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#2c3e50">BG Sub + Morph 3x3</text>
-      <text x="81" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#2c3e50">Hysteresis (W=5)</text>
-      <text x="81" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#475569">480x640 RGB + bool</text>
+      <rect x="10" y="20" width="142" height="68" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+      <text x="81" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#000000">P1: Vision (vision/)</text>
+      <text x="81" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#111111">BG Sub + Morph 3x3</text>
+      <text x="81" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#111111">Hysteresis (W=5)</text>
+      <text x="81" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#333333">480x640 RGB + bool</text>
 
-      <line x1="152" y1="54" x2="178" y2="54" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+      <line x1="152" y1="54" x2="178" y2="54" stroke="#000000" stroke-width="1.2" marker-end="url(#arr)"/>
 
-      <rect x="180" y="20" width="146" height="68" rx="5" fill="#e3f6eb" stroke="#227a4d" stroke-width="1.2"/>
-      <text x="253" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#165234">P2: Sampling (grid.py)</text>
-      <text x="253" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#2c3e50">Masked Block Avg</text>
-      <text x="253" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#2c3e50">Coverage &ge; 50%</text>
-      <text x="253" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#475569">60x80 RGB + bool</text>
+      <rect x="180" y="20" width="146" height="68" fill="#f5f5f5" stroke="#000000" stroke-width="1.2"/>
+      <text x="253" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#000000">P2: Sampling (grid.py)</text>
+      <text x="253" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#111111">Masked Block Avg</text>
+      <text x="253" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#111111">Coverage &ge; 50%</text>
+      <text x="253" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#333333">60x80 RGB + bool</text>
 
-      <line x1="326" y1="40" x2="358" y2="40" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
-      <line x1="326" y1="70" x2="358" y2="70" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+      <line x1="326" y1="40" x2="358" y2="40" stroke="#000000" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="326" y1="70" x2="358" y2="70" stroke="#000000" stroke-width="1.2" marker-end="url(#arr)"/>
 
-      <rect x="360" y="8" width="150" height="44" rx="5" fill="#fef3d8" stroke="#a67212" stroke-width="1.2"/>
-      <text x="435" y="25" font-family="Helvetica,Arial,sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#6b4806">P2: Quantize (palette.py)</text>
-      <text x="435" y="39" font-family="Helvetica,Arial,sans-serif" font-size="8" text-anchor="middle" fill="#4a3b14">Median-Cut (8 / 16 / 32)</text>
+      <rect x="360" y="8" width="150" height="44" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+      <text x="435" y="25" font-family="Helvetica,Arial,sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#000000">P2: Quantize (palette.py)</text>
+      <text x="435" y="39" font-family="Helvetica,Arial,sans-serif" font-size="8" text-anchor="middle" fill="#111111">Median-Cut (8 / 16 / 32)</text>
 
-      <rect x="360" y="60" width="212" height="44" rx="5" fill="#f3e8ff" stroke="#6c3bb3" stroke-width="1.2"/>
-      <text x="466" y="77" font-family="Helvetica,Arial,sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#4a2282">P3/P4: Shared Mask + SDF + Physics</text>
-      <text x="466" y="91" font-family="Helvetica,Arial,sans-serif" font-size="8" text-anchor="middle" fill="#3a2954">Exact Boundary EDT &bull; 4x Substeps</text>
+      <rect x="360" y="60" width="212" height="44" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="4,2"/>
+      <text x="466" y="77" font-family="Helvetica,Arial,sans-serif" font-size="9.2" font-weight="bold" text-anchor="middle" fill="#000000">P3/P4: Shared Mask + SDF + Physics</text>
+      <text x="466" y="91" font-family="Helvetica,Arial,sans-serif" font-size="8" text-anchor="middle" fill="#111111">Exact Boundary EDT &bull; 4x Substeps</text>
 
-      <line x1="510" y1="30" x2="604" y2="44" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
-      <line x1="572" y1="82" x2="604" y2="66" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+      <line x1="510" y1="30" x2="604" y2="44" stroke="#000000" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="572" y1="82" x2="604" y2="66" stroke="#000000" stroke-width="1.2" marker-end="url(#arr)"/>
 
-      <rect x="606" y="20" width="202" height="68" rx="5" fill="#1f2937" stroke="#0f172a" stroke-width="1.2"/>
-      <text x="707" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#f8fafc">P2: Display (renderer.py)</text>
-      <text x="707" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#cbd5e1">Nearest-Neighbor 4:3 Scaling</text>
-      <text x="707" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#cbd5e1">Player, Portal, HUD, Debug (G)</text>
-      <text x="707" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#93c5fd">1280x960 Window (16 px/cell)</text>
+      <rect x="606" y="20" width="202" height="68" fill="#000000" stroke="#000000" stroke-width="1.2"/>
+      <text x="707" y="40" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">P2: Display (renderer.py)</text>
+      <text x="707" y="56" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#f0f0f0">Nearest-Neighbor 4:3 Scaling</text>
+      <text x="707" y="69" font-family="Helvetica,Arial,sans-serif" font-size="8.2" text-anchor="middle" fill="#f0f0f0">Player, Portal, HUD, Debug (G)</text>
+      <text x="707" y="81" font-family="Menlo,monospace" font-size="7.1" text-anchor="middle" fill="#dddddd">1280x960 Window (16 px/cell)</text>
     </svg>
     <div class="caption"><b>Figure 1.</b> End-to-end <i>PixelShift</i> pipeline. Both rendering and SDF physics consume the exact same merged terrain+object boolean mask per frame, guaranteeing zero drift between visual edges and collision surfaces.</div>
   </div>
@@ -277,7 +294,7 @@
 
   <h3>3.4 Exact Boundary 2D SDF &amp; Physics (P3 &amp; P4)</h3>
   <p>From the shared boolean mask, we extract all 4-connected boundary cells (solid next to empty and vice versa). Empty cells compute exact Euclidean distance <i>d<sub>out</sub></i> to the nearest solid boundary cell; solid cells compute <i>d<sub>in</sub></i> to the nearest empty boundary cell:</p>
-  <div class="eq" style="break-inside:avoid;">&phi;(p) = +max(0, d<sub>out</sub> &minus; 0.5) [empty]<br>&minus;max(0, d<sub>in</sub> &minus; 0.5) [solid]</div>
+  <div class="eq">&phi;(p) = +max(0, d<sub>out</sub> &minus; 0.5) [empty]<br>&minus;max(0, d<sub>in</sub> &minus; 0.5) [solid]</div>
   <p>The 0.5-cell shift places the zero-isosurface cleanly on cell borders. Empty masks safely return <code>+1000.0</code>. At runtime, bilinear <code>sample_sdf(x, y)</code> and central-difference <code>sample_gradient(x, y)</code> (&epsilon;=0.5) drive 4 sub-steps and up to 4 iterative penetration projections per frame (<code>x += n(r&minus;&phi;)</code> when <code>&phi; &lt; r</code>). A 0.14-cell downward probe stabilizes idle grounding without jitter or sinking. Jumping (<code>Space</code>) fires only when grounded (no double jump); reaching the portal triggers victory, falling triggers respawn, and <code>R</code> resets the level.</p>
 
   <h2>4. Validation &amp; Experiments</h2>
@@ -301,7 +318,7 @@
 
   <div class="fig">
     <img src="../results/alignment/alignment_2_center_block.png" alt="Alignment check center block">
-    <div class="caption"><b>Figure 2.</b> WBS 5.2 debug overlay on <code>center_block</code>. The yellow contact dot and cyan SDF normal sit flush on the block top border (<code>selisih = 0.000 sel</code>).</div>
+    <div class="caption"><b>Figure 2.</b> WBS 5.2 debug overlay on <code>center_block</code>. The contact dot and SDF normal sit flush on the block top border (<code>selisih = 0.000 sel</code>).</div>
   </div>
 
   <h3>4.2 Segmentation IoU Evaluation (WBS 6.1)</h3>
@@ -314,7 +331,7 @@
 
   <div class="fig span-all">
     <img src="../results/visual_eval/compare_palettes_gradient.png" alt="Palette comparison 8 16 32 gradient">
-    <div class="caption"><b>Figure 4.</b> WBS 6.2 palette sweep (8, 16, and 32 colors at 8 px blocks) on the gradient stress test. At 8 colors, blue/red gradients visibly band; at 16 colors, primary gradients smooth out while merging the small pink accent; at 32 colors, both gradients and accents are preserved.</div>
+    <div class="caption"><b>Figure 4.</b> WBS 6.2 palette sweep (8, 16, and 32 colors at 8 px blocks) on the gradient stress test. At 8 colors, gradients visibly band; at 16 colors, primary gradients smooth out while merging the small pink accent; at 32 colors, both gradients and accents are preserved.</div>
   </div>
 
   <h3>4.3 Visual Quality &amp; Timing Sweep (WBS 6.2)</h3>
