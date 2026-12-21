@@ -33,6 +33,8 @@ class Player:
     respawn_count: int = 0
     last_contact_point: tuple[float, float] | None = None
     last_contact_normal: tuple[float, float] = (0.0, -1.0)
+    landing: float = 0.0
+    jump_buffer: float = 0.0
 
 
 class PlayerPhysics:
@@ -74,6 +76,7 @@ class PlayerPhysics:
         player.facing = 1
         player.anim_state = "idle"
         player.won = False
+        player.landing = player.jump_buffer = 0.0
         player.last_contact_point = None
         player.last_contact_normal = (0.0, -1.0)
         if not keep_respawn_count:
@@ -104,17 +107,27 @@ class PlayerPhysics:
             player.facing = -1
 
         # Lompatan hanya aktif saat berpijak (tidak ada double jump di udara).
-        if jump_pressed and player.grounded:
+        was_grounded = player.grounded
+        impact_speed = player.vy
+        player.landing = max(0.0, player.landing - dt)
+        if jump_pressed:
+            player.jump_buffer = 0.10
+        if player.jump_buffer > 0 and player.grounded:
+            player.jump_buffer = player.landing = 0.0
             player.vy = -self.jump_speed
             player.grounded = False
 
         # Sub-stepping menjaga tidak tembus saat jatuh cepat atau blok tipis (block=16).
+        player.jump_buffer = max(0.0, player.jump_buffer - dt)
         substeps = 4
         sub_dt = dt / substeps
         contact_found = False
         player.last_contact_point = None
 
         for _ in range(substeps):
+            # Only the final substep determines support after leaving a ledge.
+            contact_found = False
+            player.last_contact_point = None
             player.vy = min(self.gravity * 1.4, player.vy + self.gravity * sub_dt)
             player.x += player.vx * sub_dt
             player.y += player.vy * sub_dt
@@ -139,7 +152,7 @@ class PlayerPhysics:
                     if ny < -0.45:
                         contact_found = True
                         # Redam kecepatan vertikal mikro agar diam 5 detik stabil tanpa jitter.
-                        if player.vy > 0.0:
+                        if player.vy > 0.0 and ny < -0.98:
                             player.vy = 0.0
                 else:
                     break
@@ -156,6 +169,8 @@ class PlayerPhysics:
                     player.last_contact_normal = (nx, ny)
 
         player.grounded = contact_found
+        if contact_found and not was_grounded and impact_speed > 3 * self.sy:
+            player.landing = 0.14
 
         # Status animasi sederhana.
         if not player.grounded:

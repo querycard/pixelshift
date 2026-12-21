@@ -16,6 +16,7 @@ import pygame
 from config import SCREEN_HEIGHT, SCREEN_WIDTH
 from game.arena import ArenaLayout
 from game.physics import Player
+from game.animation import pose
 
 # Palet UI dan latar digital yang sengaja tenang agar benda fisik kontras.
 SKY_TOP = (24, 32, 54)
@@ -72,13 +73,13 @@ class PixelShiftRenderer:
 
         self._bg_surface = self._build_backdrop()
         self._grid_cache: dict[tuple[int, int], pygame.Surface] = {}
-        self._top_bar = pygame.Surface((self.width, 40), pygame.SRCALPHA)
+        self._top_bar = pygame.Surface((self.width, 50), pygame.SRCALPHA)
         self._top_bar.fill(BANNER_BG)
         self._bot_bar = pygame.Surface((self.width, 32), pygame.SRCALPHA)
         self._bot_bar.fill(BANNER_BG)
         hint_font = self.font_sm if self.width >= 1100 else pygame.font.SysFont("menlo,consolas,monospace", 13)
         hint = "A/D:Gerak Spasi:Lompat K:Kalib R:Ulang G:Grid V:PiP -/=:Ambang B:Blok P:Palet C:Shot Q:Keluar"
-        self._bot_bar.blit(hint_font.render(hint, True, MUTED_TEXT), (14, 8))
+        self._bot_bar.blit(self._fit_line(hint, MUTED_TEXT, hint_font), (14, 8))
         self._debug_box = pygame.Surface((self.width - 24, 72), pygame.SRCALPHA)
         self._debug_box.fill(BANNER_BG)
 
@@ -184,13 +185,9 @@ class PixelShiftRenderer:
         rad_y = max(8, int(round(player.radius * ch)))
 
         # Animasi squash/stretch ringan sesuai status gerak.
-        bob = 0
-        if player.anim_state == "run":
-            bob = int(round(math.sin(tick_s * 16.0) * 3))
-        elif player.anim_state == "idle":
-            bob = int(round(math.sin(tick_s * 4.0) * 1.5))
-
-        body_rect = pygame.Rect(int(cx - rad_x), int(cy - rad_y + bob), rad_x * 2, rad_y * 2)
+        scale_x, scale_y = pose(player.anim_state, tick_s, player.landing, player.won)
+        body_rect = pygame.Rect(0, 0, round(2 * rad_x * scale_x), round(2 * rad_y * scale_y))
+        body_rect.midbottom = (round(cx), round(cy + rad_y))
         # Badan pixel-art sederhana dengan outline gelap agar kontras terhadap objek apapun.
         pygame.draw.rect(self.screen, (24, 24, 34), body_rect.inflate(4, 4))
         body_color = (255, 224, 84) if not player.won else WIN_COLOR
@@ -204,7 +201,7 @@ class PixelShiftRenderer:
         # Mata menghadap arah gerak.
         eye_dir = 1 if player.facing >= 0 else -1
         eye_x = int(cx + eye_dir * (rad_x * 0.35))
-        eye_y = int(cy - rad_y * 0.25 + bob)
+        eye_y = body_rect.top + round(body_rect.height * 0.38)
         pygame.draw.rect(self.screen, (24, 24, 34), (eye_x - 3, eye_y - 3, 6, 6))
 
     def _draw_debug_overlay(
@@ -250,7 +247,16 @@ class PixelShiftRenderer:
         ]
         self.screen.blit(self._debug_box, (12, 52))
         for i, line in enumerate(lines):
-            self.screen.blit(self.font_sm.render(line, True, CONTACT_COLOR if i == 0 else TEXT_COLOR), (22, 58 + i * 21))
+            self.screen.blit(self._fit_line(line, CONTACT_COLOR if i == 0 else TEXT_COLOR), (22, 58 + i * 21))
+
+    def _fit_line(self, text, color, font=None):
+        line = (font or self.font_sm).render(text, True, color)
+        width = self.width - 40
+        scale = min(1.0, width / max(1, line.get_width()), 21 / line.get_height())
+        if scale < 1:
+            return pygame.transform.smoothscale(line, (max(1, int(line.get_width() * scale)),
+                                                       max(1, int(line.get_height() * scale))))
+        return line
 
     def _draw_hud(self, player: Player, stats: dict[str, Any], status_text: str, error_text: str | None) -> None:
         # Bar atas & bawah ringkas (di-cache agar render cepat >= 30 FPS).
@@ -261,10 +267,9 @@ class PixelShiftRenderer:
             f"Blok: {stats.get('block_size', 8)}px  Palet: {stats.get('palette_size', 16)}  |  "
             f"FPS: {stats.get('fps', 0.0):.0f}"
         )
-        self.screen.blit(self.font_sm.render(title, True, TEXT_COLOR), (16, 11))
+        self.screen.blit(self._fit_line(title, TEXT_COLOR), (16, 3 if status_text else 14))
         if status_text:
-            rendered = self.font_sm.render(status_text, True, WARN_COLOR)
-            self.screen.blit(rendered, (max(460, self.width - rendered.get_width() - 16), 11))
+            self.screen.blit(self._fit_line(status_text, WARN_COLOR), (16, 26))
 
         self.screen.blit(self._bot_bar, (0, self.height - 32))
 
