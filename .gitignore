@@ -9,4 +9,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 results/live_recording.npz
+results/live_clean.npz
 results/*_clip_*.npz

@@ -1,0 +1,7 @@
+block_size,palette_size,method,frames,avg_sample_ms,avg_quantize_ms,avg_draw_ms,avg_total_render_ms,avg_active_cells,avg_unique_colors,experiment
+4,16,median_cut,180,4.5265,6.689,7.2243,18.4399,835.5,16.0,block_sweep
+8,16,median_cut,180,3.0438,4.3814,6.867,14.2922,200.6,16.0,block_sweep
+16,16,median_cut,180,2.8007,3.1306,6.5741,12.5053,45.3,15.7,block_sweep
+8,8,median_cut,180,3.1868,2.2135,6.6654,12.0657,200.6,8.0,palette_sweep
+8,16,median_cut,180,2.8817,3.9779,6.6975,13.5571,200.6,16.0,palette_sweep
+8,32,median_cut,180,3.0461,11.6665,7.025,21.7376,200.6,31.8,palette_sweep

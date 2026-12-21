@@ -8,7 +8,7 @@ Target durasi: **10–15 menit** (tampilkan demo langsung + rekaman cadangan ber
 | 00:00 – 01:30 | Pembukaan & Konsep | Latar masalah, inspirasi (`@gazisj`), tujuan game | Nanda |
 | 01:30 – 04:00 | Modul P1: Kamera & Segmentasi | Demo kalibrasi `K`, buku/botol muncul & hilang, penjelasan selisih warna + morfologi + histeresis | Firos *(atau Nanda jika solo)* |
 | 04:00 – 06:30 | Modul P2: Grid, Palet & Rendering | Toggle `G`, `B` (4/8/16), `P` (8/16/32), tunjukkan `compare_blocks_4_8_16.png` & `compare_palettes_gradient.png` | Nanda |
-| 06:30 – 09:00 | Modul P3 & P4: SDF & Gameplay | Demo jurang kosong → letakkan buku → diam 5 detik → jalan di lereng → angkat buku (jatuh) → capai portal menang & `R` ulang | Kasa *(atau Nanda jika solo)* |
+| 06:30 – 09:00 | Modul P3 & P4: SDF & Gameplay | Demo jurang kosong → letakkan buku → diam 5 detik → jalan di lereng → angkat buku (jatuh) → capai portal menang & `R` ulang; bahas optimasi SDF (`0.77–1.06 ms`, cached `0.005 ms`), *jump buffer* `0.10 s`, dan animasi *squash & stretch* | Kasa *(atau Nanda jika solo)* |
 | 09:00 – 11:00 | Evaluasi & Hasil Eksperimen | Tampilkan grafik/tabel `segmentation_eval.csv`, `visual_eval.csv`, `contact_eval_summary.png`, & FPS CSV | Nanda + tim |
 | 11:00 – 12:00 | Keterbatasan & Penutup | Benda saling menutupi, sensitivitas cahaya, rencana pengembangan & kredit | Semua |
 

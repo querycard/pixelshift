@@ -290,7 +290,12 @@ class PixelShiftRenderer:
             self.screen.blit(msg, (self.width // 2 - msg.get_width() // 2, self.height // 2 - 50))
             self.screen.blit(sub, (self.width // 2 - sub.get_width() // 2, self.height // 2 + 12))
 
-    def _draw_camera_preview(self, camera_frame: np.ndarray, full: bool = False) -> None:
+    def _draw_camera_preview(
+        self,
+        camera_frame: np.ndarray,
+        full: bool = False,
+        top_offset: int = 56,
+    ) -> None:
         """Pratinjau kamera (penuh saat belum kalibrasi, atau PiP kecil di pojok)."""
         h, w = camera_frame.shape[:2]
         cam_surf = pygame.image.frombuffer(camera_frame.tobytes(), (w, h), "RGB")
@@ -305,7 +310,7 @@ class PixelShiftRenderer:
             pip_h = int(pip_w * 3 // 4)
             pip = pygame.transform.scale(cam_surf, (pip_w, pip_h))
             x = self.width - pip_w - 14
-            y = 50
+            y = top_offset
             pygame.draw.rect(self.screen, (240, 244, 250), (x - 2, y - 2, pip_w + 4, pip_h + 4))
             self.screen.blit(pip, (x, y))
 
@@ -339,7 +344,8 @@ class PixelShiftRenderer:
         self._draw_portal(layout, now)
         self._draw_player(player, layout, now)
         if show_pip_preview and not show_full_preview and camera_frame is not None:
-            self._draw_camera_preview(camera_frame, full=False)
+            # Geser PiP ke bawah debug_box saat overlay debug (G) aktif agar tidak tertutup.
+            self._draw_camera_preview(camera_frame, full=False, top_offset=132 if show_debug else 56)
         if show_debug:
             self._draw_debug_overlay(player, layout, stats)
         self._draw_hud(player, stats, status_text, error_text)
