@@ -14,13 +14,14 @@ sehingga FPS tetap stabil tinggi bahkan saat >70% layar penuh objek kamera.
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 import numpy as np
 
 EMPTY_FALLBACK_DIST = 1e3
 
 
-def _exact_edt_2d(target_mask: np.ndarray, row_chunk: int = 32) -> np.ndarray:
+def _reference_edt_2d(target_mask: np.ndarray, row_chunk: int = 32) -> np.ndarray:
     """Transformasi jarak Euclidean 2D eksak murni NumPy ke piksel bernilai True."""
     rows, cols = target_mask.shape
     mask = np.asarray(target_mask, dtype=bool)
@@ -53,7 +54,37 @@ def _exact_edt_2d(target_mask: np.ndarray, row_chunk: int = 32) -> np.ndarray:
     return np.sqrt(out_d2)
 
 
+def _exact_edt_2d(target_mask: np.ndarray, row_chunk: int = 32) -> np.ndarray:
+    """Nearest target on each side, then minimize squared distance over rows."""
+    mask = np.asarray(target_mask, dtype=bool)
+    h, w = mask.shape
+    if not mask.any():
+        return np.full(mask.shape, EMPTY_FALLBACK_DIST, dtype=np.float32)
+    x = np.arange(w, dtype=np.float32)
+    left = np.maximum.accumulate(np.where(mask, x, -np.inf), axis=1)
+    right = np.minimum.accumulate(np.where(mask, x, np.inf)[:, ::-1], axis=1)[:, ::-1]
+    horizontal = np.minimum(x - left, right - x) ** 2
+    y = np.arange(h, dtype=np.float32)
+    result = np.empty_like(horizontal)
+    for start in range(0, h, row_chunk):
+        part = slice(start, start + row_chunk)
+        vertical = (y[part, None] - y[None, :]) ** 2
+        result[part] = (vertical[:, :, None] + horizontal).min(axis=1)
+    return np.sqrt(result)
+
+
 def compute_sdf(solid_mask: np.ndarray) -> np.ndarray:
+    """Reuse identical frames. Callers get independent writable arrays."""
+    mask = np.asarray(solid_mask, dtype=bool)
+    return _cached_sdf(mask.shape, mask.tobytes()).copy()
+
+
+@lru_cache(maxsize=1)
+def _cached_sdf(shape, data):
+    return _build_sdf(np.frombuffer(data, dtype=bool).reshape(shape))
+
+
+def _build_sdf(solid_mask: np.ndarray, edt=_exact_edt_2d) -> np.ndarray:
     """Hitung SDF 2D eksak dalam satuan sel dari mask boolean (True = padat)."""
     mask = np.asarray(solid_mask, dtype=bool)
     rows, cols = mask.shape
@@ -63,8 +94,8 @@ def compute_sdf(solid_mask: np.ndarray) -> np.ndarray:
         return np.full((rows, cols), -EMPTY_FALLBACK_DIST, dtype=np.float32)
 
     # Geser 0.5 sel agar garis nol tepat berada di batas antar sel kosong dan padat.
-    dist_out = _exact_edt_2d(mask) - 0.5
-    dist_in = _exact_edt_2d(~mask) - 0.5
+    dist_out = edt(mask) - 0.5
+    dist_in = edt(~mask) - 0.5
     sdf = np.where(mask, -np.maximum(0.0, dist_in), np.maximum(0.0, dist_out)).astype(np.float32)
     return sdf
 
