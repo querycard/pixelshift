@@ -78,7 +78,7 @@ class PixelShiftRenderer:
         self._bot_bar = pygame.Surface((self.width, 32), pygame.SRCALPHA)
         self._bot_bar.fill(BANNER_BG)
         hint_font = self.font_sm if self.width >= 1100 else pygame.font.SysFont("menlo,consolas,monospace", 13)
-        hint = "A/D:Gerak Spasi:Lompat K:Kalib R:Ulang G:Grid V:PiP -/=:Ambang B:Blok P:Palet C:Shot Q:Keluar"
+        hint = "A/D:Gerak Spasi:Lompat K:Kalib F:Freeze R:Ulang G:Grid V:PiP -/=:Ambang B:Blok P:Palet C:Shot Q:Keluar"
         self._bot_bar.blit(self._fit_line(hint, MUTED_TEXT, hint_font), (14, 8))
         self._debug_box = pygame.Surface((self.width - 24, 72), pygame.SRCALPHA)
         self._debug_box.fill(BANNER_BG)

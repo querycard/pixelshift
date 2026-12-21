@@ -1,6 +1,7 @@
 """P1 (WBS 2.1 & 5.1) | Sumber frame terpadu untuk webcam, mock, dan replay."""
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import cv2
@@ -64,6 +65,7 @@ class CameraSource(BaseFrameSource):
         self.calib_frames = calib_frames
         self._calibrating = False
         self._calib_count = 0
+        self._calib_ready_at: float | None = None
         self._last_frame: np.ndarray = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
         self._cap: cv2.VideoCapture | None = None
         self.retry()
@@ -97,15 +99,20 @@ class CameraSource(BaseFrameSource):
         self.status_message = f"Ambang segmentasi: {new_val:.0f} (- / = untuk ubah)"
         return new_val
 
-    def calibrate(self) -> None:
-        """Mulai kalibrasi ulang latar menggunakan beberapa frame."""
+    def calibrate(self, delay_s: float = 3.0) -> None:
+        """Mulai kalibrasi ulang latar (opsional countdown agar sempat geser badan)."""
         if self._cap is None or not self._cap.isOpened():
             self.retry()
             return
         self._calibrating = True
         self._calib_count = 0
         self.segmenter._calib_frames.clear()
-        self.status_message = f"Kalibrasi latar 0/{self.calib_frames}..."
+        if delay_s > 0:
+            self._calib_ready_at = time.perf_counter() + delay_s
+            self.status_message = f"Geser badan/benda! Kalibrasi dalam {delay_s:.0f} dtk..."
+        else:
+            self._calib_ready_at = None
+            self.status_message = f"Kalibrasi latar 0/{self.calib_frames}..."
 
     def read(self) -> tuple[np.ndarray, np.ndarray]:
         if self._cap is None or not self._cap.isOpened():
@@ -120,11 +127,17 @@ class CameraSource(BaseFrameSource):
         self.error_message = None
 
         if self._calibrating:
+            if self._calib_ready_at is not None:
+                rem = self._calib_ready_at - time.perf_counter()
+                if rem > 0:
+                    self.status_message = f"Geser badan/benda! Kalibrasi dalam {rem:.1f} dtk..."
+                    return frame, np.zeros((HEIGHT, WIDTH), dtype=bool)
+                self._calib_ready_at = None
             done = self.segmenter.add_calibration_frame(frame, target_frames=self.calib_frames)
             self._calib_count += 1
             if done:
                 self._calibrating = False
-                self.status_message = "Kalibrasi selesai! Letakkan benda di depan kamera."
+                self.status_message = "Kalibrasi selesai! Taruh benda (F: bekukan pijakan)."
             else:
                 self.status_message = f"Kalibrasi latar {self._calib_count}/{self.calib_frames}..."
             return frame, np.zeros((HEIGHT, WIDTH), dtype=bool)

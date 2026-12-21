@@ -85,6 +85,11 @@ def main() -> None:
     palette_size = args.palette_size
     show_debug = args.debug
     show_pip = args.mode == "camera"
+    freeze_terrain = False
+    frozen_frame: np.ndarray | None = None
+    frozen_mask: np.ndarray | None = None
+    last_frame: np.ndarray | None = None
+    last_mask: np.ndarray | None = None
 
     rows, cols = grid_dims(block_size)
     layout = make_arena_layout(rows, cols)
@@ -166,7 +171,25 @@ def main() -> None:
                     elif event.key == pygame.K_SPACE:
                         jump_pressed = True
                     elif event.key == pygame.K_k:
-                        source.calibrate()
+                        freeze_terrain = False
+                        frozen_frame = None
+                        frozen_mask = None
+                        if isinstance(source, CameraSource):
+                            instant = bool(event.mod & pygame.KMOD_SHIFT)
+                            source.calibrate(delay_s=0.0 if instant else 3.0)
+                        else:
+                            source.calibrate()
+                    elif event.key == pygame.K_f:
+                        if not freeze_terrain and last_frame is not None and last_mask is not None:
+                            freeze_terrain = True
+                            frozen_frame = last_frame.copy()
+                            frozen_mask = last_mask.copy()
+                            source.status_message = "FREEZE AKTIF — lepas benda & main! (F: live)"
+                        elif freeze_terrain:
+                            freeze_terrain = False
+                            frozen_frame = None
+                            frozen_mask = None
+                            source.status_message = "Kembali ke mode LIVE kamera."
                     elif event.key == pygame.K_RETURN and source.error_message:
                         source.retry()
                     elif event.key == pygame.K_r:
@@ -212,9 +235,15 @@ def main() -> None:
             if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
                 move_input += 1.0
 
-            # --- P1: Vision ---
+            # --- P1: Vision (atau gunakan snapshot beku jika mode Freeze aktif) ---
             t_v0 = time.perf_counter()
-            frame, mask = source.read()
+            if freeze_terrain and frozen_frame is not None and frozen_mask is not None:
+                frame = frozen_frame
+                mask = frozen_mask
+            else:
+                frame, mask = source.read()
+                last_frame = frame
+                last_mask = mask
             vision_ms = (time.perf_counter() - t_v0) * 1000.0
             if args.record:
                 rec_frames.append(frame.copy())

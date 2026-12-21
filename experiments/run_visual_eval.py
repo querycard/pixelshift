@@ -76,6 +76,7 @@ def benchmark_config(
         t1 = time.perf_counter()
         qf = quantize_colors(pf, pm, num_colors=palette_size, method=method)
         t2 = time.perf_counter()
+        est_fps = 1000.0 / max(1e-3, (float(np.mean(sample_times)) + float(np.mean(quant_times)) + float(np.mean(draw_times)))) if sample_times else 60.0
         draw_ms = renderer.render(
             qf,
             pm,
@@ -86,7 +87,7 @@ def benchmark_config(
                 "mode": "eval",
                 "block_size": block_size,
                 "palette_size": palette_size,
-                "fps": 0.0,
+                "fps": est_fps,
             },
             show_debug=False,
             status_text=f"blok={block_size}px | palet={palette_size}",
