@@ -8,6 +8,5 @@ __pycache__/
 .env
 .DS_Store
 Thumbs.db
-results/live_recording.npz
-results/live_clean.npz
+results/live_*.npz
 results/*_clip_*.npz

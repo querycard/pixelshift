@@ -323,16 +323,8 @@
   </table>
 
   <div class="fig span-all">
-    <div class="two-up">
-      <div>
-        <img src="../results/alignment/alignment_2_center_block.png" alt="Alignment check center block">
-        <div class="caption"><b>Figure 2a.</b> Controlled WBS 5.2 debug overlay on <code>center_block</code>: contact dot and vertical SDF normal sit flush on the block top border (<code>0.000 sel</code> error).</div>
-      </div>
-      <div>
-        <img src="../results/screenshots/pixelshift_20261221_200247_614135.png" alt="Real webcam slope contact">
-        <div class="caption"><b>Figure 2b.</b> Real live webcam capture with debug overlay: character stands on a curved shoulder silhouette with an angled SDF normal (<code>sdf = 1.94 ms</code>, <code>grounded=True</code>).</div>
-      </div>
-    </div>
+    <img src="../results/rubik_demo/storyboard_4step.png" alt="Real iPhone green Rubik's cube gameplay storyboard">
+    <div class="caption"><b>Figure 2.</b> Real end-to-end gameplay via iPhone Continuity Camera (<code>--camera-index 1 --no-mirror</code>): (1) placing a green Rubik's cube forms a color-faithful pixel-art bridge; (2) the character lands flush atop the cube; (3) the player crosses to the right ledge; and (4) reaching the portal triggers <code>MENANG!</code> (victory, 458 logged win frames in <code>perf_iphone.csv</code>).</div>
   </div>
 
   <h3>4.2 Segmentation IoU Evaluation (WBS 6.1)</h3>
@@ -399,22 +391,22 @@
     </tbody>
   </table>
 
-  <div class="table-cap"><b>Table 5.</b> Live webcam profiling before vs. after PR #1 (active frames &ge;50 cells).</div>
+  <div class="table-cap"><b>Table 5.</b> Live webcam profiling across iterations (active frames &ge;50 cells; PR #1 adds cached fast EDT).</div>
   <table>
-    <thead><tr><th>Stage / Metric</th><th class="num">Headless Mock</th><th class="num">Live v1 (96 s)</th><th class="num">Live v2 PR #1 (119 s)</th></tr></thead>
+    <thead><tr><th>Stage / Metric</th><th class="num">Mock</th><th class="num">Live v1</th><th class="num">Live v2 (PR #1)</th><th class="num">iPhone Rubik (PR #1)</th></tr></thead>
     <tbody>
-      <tr><td>Frames analyzed</td><td class="num">60</td><td class="num">976</td><td class="num">1,536</td></tr>
-      <tr><td>Vision (I/O + seg.)</td><td class="num">0.20 ms</td><td class="num">35.10 ms</td><td class="num">40.62 ms</td></tr>
-      <tr><td>Grid sampling</td><td class="num">2.47 ms</td><td class="num">5.51 ms</td><td class="num">4.06 ms</td></tr>
-      <tr><td>Palette quantization</td><td class="num">0.69 ms</td><td class="num">6.33 ms</td><td class="num">4.78 ms</td></tr>
-      <tr><td>SDF computation</td><td class="num">5.64 ms</td><td class="num">5.02 ms</td><td class="num"><b>2.04 ms</b> (0.01 min)</td></tr>
-      <tr><td>Physics step</td><td class="num">0.16 ms</td><td class="num">0.20 ms</td><td class="num">0.23 ms</td></tr>
-      <tr><td>Pygame render</td><td class="num">4.99 ms</td><td class="num">8.34 ms</td><td class="num">11.71 ms</td></tr>
-      <tr class="bold"><td>Compute only</td><td class="num">13.94 ms (71.7 FPS)</td><td class="num">25.39 ms (39.4 FPS)</td><td class="num">22.83 ms (43.8 FPS)</td></tr>
-      <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num">19.0 (45.7 peak)</td><td class="num">16.8 (36.2 peak)</td></tr>
+      <tr><td>Session / Frames</td><td class="num">60</td><td class="num">976 (96 s)</td><td class="num">1,536 (119 s)</td><td class="num">1,516 (216 s)</td></tr>
+      <tr><td>Vision (I/O + seg.)</td><td class="num">0.20 ms</td><td class="num">35.10 ms</td><td class="num">40.62 ms</td><td class="num">28.75 ms</td></tr>
+      <tr><td>Grid sampling</td><td class="num">2.47 ms</td><td class="num">5.51 ms</td><td class="num">4.06 ms</td><td class="num">12.54 ms</td></tr>
+      <tr><td>Palette quantization</td><td class="num">0.69 ms</td><td class="num">6.33 ms</td><td class="num">4.78 ms</td><td class="num">10.65 ms</td></tr>
+      <tr><td>SDF computation</td><td class="num">5.64 ms</td><td class="num">5.02 ms</td><td class="num">2.04 ms</td><td class="num"><b>0.73 ms</b> (0.01 min)</td></tr>
+      <tr><td>Physics step</td><td class="num">0.16 ms</td><td class="num">0.20 ms</td><td class="num">0.23 ms</td><td class="num">0.24 ms</td></tr>
+      <tr><td>Pygame render</td><td class="num">4.99 ms</td><td class="num">8.34 ms</td><td class="num">11.71 ms</td><td class="num">10.52 ms</td></tr>
+      <tr class="bold"><td>Compute only</td><td class="num">13.94 ms</td><td class="num">25.39 ms</td><td class="num">22.83 ms (43.8 FPS)</td><td class="num">34.67 ms (28.8 FPS)*</td></tr>
+      <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num">19.0 FPS</td><td class="num">16.8 (36.2 peak)</td><td class="num">17.8 (33.1 peak)</td></tr>
     </tbody>
   </table>
-  <p>In bright early-evening calibration snapshots (<code>200228_201607.png</code>), live webcam throughput reached <b>31.8 FPS</b> directly. Under dimmer indoor lighting, macOS webcam auto-exposure lengthened hardware capture time (<code>vision_ms = 35–41 ms</code>), while non-I/O software compute stayed well above 30 FPS (<b>43.8 FPS</b> active average after PR #1).</p>
+  <p>*During the iPhone Rubik's cube run (<code>perf_iphone.csv</code>, 5,258 total frames, <b>458 win frames</b>), high active-cell count (3,052 mean cells, max 4,451 = 93% of frame) increased sampling/quantization cost while cached fast EDT dropped SDF mean latency to just <b>0.73 ms</b>. Earlier light calibration snapshots (<code>200228_201607.png</code>) reached <b>31.8 FPS</b> live directly.</p>
 
   <h3>4.6 Automated Verification Matrix</h3>
   <div class="table-cap"><b>Table 6.</b> Automated unit test suite (<code>14/14 PASS</code> in 0.800 s).</div>
