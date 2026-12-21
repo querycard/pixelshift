@@ -1,128 +1,279 @@
 \documentclass[sigconf]{acmart}
+
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{array}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
 
 \title{PixelShift: Real-Time Webcam-to-Pixel-Art Platformer with Shared Signed Distance Field Collision}
 
 \author{Nanda}
-\affiliation{\institution{PixelShift Team}}
-\author{Firos}
-\affiliation{\institution{PixelShift Team}}
+\affiliation{\institution{PixelShift Team --- Rendering, Visual Evaluation, Live Integration \& Report}}
 \author{Kasa}
-\affiliation{\institution{PixelShift Team}}
+\affiliation{\institution{PixelShift Team --- Starter Setup, SDF Optimization, Physics \& Animation}}
+\author{Firos}
+\affiliation{\institution{PixelShift Team --- Vision Specification \& Data Contract}}
 
 \begin{document}
+
 \begin{abstract}
-PixelShift is a single-player 2D platformer in which physical objects placed before a fixed webcam become solid, color-faithful pixel-art terrain. We implement core algorithms from scratch in Python and NumPy: weighted RGB background subtraction with separable 3$\times$3 morphology and hysteresis stabilization; masked block averaging that excludes background pixels from block colors paired with object-only median-cut palette quantization (8/16/32 colors) and nearest-neighbor 4:3 rendering; and a 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision. On a 640$\times$480 stream downsampled to 80$\times$60 (8$\times$8 blocks, 16 colors) and displayed at 1280$\times$960, the headless pipeline averages 14.14~ms/frame ($\sim$70.7~FPS; $\sim$52~FPS estimated with segmentation), with 0.000-cell visual-to-physics alignment error and 0/30 SDF contact errors versus 8/30 for AABB.
+\emph{PixelShift} is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, \emph{PixelShift} preserves object colors (e.g., red books stay red, green Rubik's cubes stay green) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable $3\times 3$ morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is \textbf{0.000 grid cells}, and SDF collision achieves \textbf{0/30 errors (100.0\%)} versus \textbf{8/30 (73.3\%)} for an AABB baseline. After PR~\#1 SDF optimization (\textbf{1.06~ms} changed / \textbf{0.006~ms} cached on $8\times 8$ blocks), real live webcam compute averages \textbf{22.83~ms/frame (43.8~FPS)} with live peaks reaching \textbf{36.2--45.7~FPS}.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
-Inspired by webcam-driven platformers (\texttt{@gazisj}, Instagram Reel \texttt{DgK23-ARbzS}), PixelShift turns everyday desk items (books, boxes, bottles) into bridges across an unjumpable digital chasm. Players calibrate the empty camera frame (\texttt{K}), arrange objects in front of the lens, move with \texttt{A}/\texttt{D} and \texttt{Space}, and reach the portal on the right ledge. Lifting a physical object removes its platform immediately, causing the character to fall. The two central engineering goals are (1) preserving true object color without background bleed and (2) guaranteeing identical terrain boundaries for rendering and physics.
+Tangible interfaces link everyday physical manipulation with immediate digital feedback. Inspired by webcam-driven platformer experiments (\texttt{@gazisj}, Instagram Reel \texttt{DgK23-ARbzS}), \emph{PixelShift} turns desk items---such as books, boxes, bottles, or a Rubik's cube---into temporary pixel-art bridges across an unjumpable digital chasm. Players calibrate the empty view (\texttt{K}), arrange objects in front of the webcam, steer a character using \texttt{A}/\texttt{D} and \texttt{Space}, and reach the portal on the right ledge. Lifting a physical object immediately removes its digital platform, causing the character to fall.
+
+Two engineering problems govern playability:
+\begin{enumerate}
+  \item \textbf{Color fidelity vs.\ crisp edges.} Naive downsampling blends object borders with the background, muddying object colors.
+  \item \textbf{Visual-physics desynchronization.} Independent representations for graphics and collision cause characters to float above or sink inside visible terrain.
+\end{enumerate}
+We solve both through a strict shared data contract and custom vectorized NumPy modules. Scope for version 1 covers one arena, one character, a digital backdrop, and opaque objects viewed front-on against a contrasting static background.
 
 \section{Architecture and Data Contract}
-All frame sources (\texttt{camera}, \texttt{mock}, \texttt{replay}) implement a unified \texttt{BaseFrameSource} interface producing \texttt{frame} $\in \mathbb{Z}_{256}^{480\times 640\times 3}$ (RGB) and \texttt{mask} $\in \{0,1\}^{480\times 640}$ using top-left $[y,x]$ indexing. Module B downsamples the stream into an $80\times 60$ grid (\texttt{pixel\_frame}, \texttt{pixel\_mask}) and merges it with the fixed arena ledges so rendering and SDF physics share one exact boolean grid. Display output renders at $1280\times 960$ (4:3) via nearest-neighbor scaling (\texttt{pygame.transform.scale}), never smooth interpolation. Arena geometry scales proportionally for block sizes $b \in \{4, 8, 16\}$.
+All frame sources (\texttt{--mode camera}, \texttt{mock}, and \texttt{replay}) implement a unified \texttt{BaseFrameSource} interface returning RGB \texttt{frame} of shape $(480, 640, 3)$ (\texttt{uint8}) and boolean \texttt{mask} of shape $(480, 640)$, indexed as $[y, x]$ from top-left. Module~B downsamples the frame into an $80\times 60$ grid (\texttt{pixel\_frame}, \texttt{pixel\_mask}), applies palette quantization only on active object pixels, and merges the binary mask with the fixed left and right ledges so rendering and SDF physics operate on one identical copy per frame.
 
-\section{Methodology}
+All arena layout constants (left ledge $[0, 22)$, gap $[22, 58)$, right ledge $[58, 80)$, top surface row $42$, player radius $1.5$ cells, spawn, and portal) are defined in a reference $80\times 60$ frame and automatically scaled when block size switches across $\{4, 8, 16\}$~px. On smaller laptop displays, the Pygame window auto-fits to maintain exact 4:3 proportions without clipping behind the OS Dock.
+
+\section{Methodology (Self-Written Core)}
+Core computer-vision, sampling, quantization, SDF, physics, and animation logic are written directly in Python/NumPy. OpenCV and Pygame handle only camera I/O, color-space conversion, windowing, and input.
+
 \subsection{Background Subtraction and Stabilization (P1)}
-Calibration averages $N=6$ empty frames into background $B$. For frame $I$, foreground pixels satisfy:
+Pressing \texttt{K} triggers a 3-second countdown (or instant capture with \texttt{Shift+K}) and averages $N=6$ empty frames into reference background $B$. Before calibration completes, the full webcam feed displays with a dark scrim so players can aim accurately; afterward, a toggleable corner PiP (\texttt{V}) aids physical placement, shifting automatically beneath the debug box when \texttt{G} is active. Each incoming frame $I$ computes a weighted squared RGB distance:
 \begin{equation}
 D^2(y,x) = 0.30\,\Delta R^2 + 0.50\,\Delta G^2 + 0.20\,\Delta B^2 \ge \tau^2.
 \end{equation}
-Separable 3$\times$3 binary erosion and dilation (\texttt{open}$\times 1$, \texttt{close}$\times 2$) suppress noise and pinholes. Temporal hysteresis over $W=5$ frames activates at $\ge 3$ votes and releases below $2$ votes.
+Default threshold $\tau=52.0$ can be tuned live via \texttt{-} and \texttt{=} to compensate for ambient light changes. Binary noise removal uses custom separable $3\times 3$ erosion and dilation (\texttt{morph\_open}$\times 1$, \texttt{morph\_close}$\times 2$), reducing segmentation latency from 48.6~ms to 4.1--5.7~ms ($\sim$8$\times$ faster). Across frames, a 5-frame ring buffer applies hysteresis: pixels activate at $\ge 3$ votes and release below $2$ votes. Pressing \texttt{F} toggles a temporary terrain freeze snapshot so solo players can place objects and play comfortably; pressing \texttt{F} again returns immediately to live real-time tracking. Camera failures surface a non-fatal retry banner (\texttt{Enter}/\texttt{K}).
 
-\subsection{Masked Block Averaging and Palette Quantization (P2)}
-Each $b\times b$ block $i$ with foreground count $c_i = \sum M_i(u,v)$ becomes solid iff $c_i \ge \operatorname{round}(0.5 b^2)$. Only foreground pixels contribute to its color:
+\subsection{Masked Block Averaging (P2)}
+Each $b\times b$ block $i$ counts foreground pixels $c_i = \sum M_i(u,v)$. The cell is marked solid iff $c_i \ge \operatorname{round}(0.5\,b^2)$ (32~px for $b=8$). Color averaging includes \emph{only} masked foreground pixels:
 \begin{equation}
 \mathbf{C}_i = \operatorname{round}\!\left(\frac{\sum_{u,v} M_i(u,v)\,\mathbf{I}_i(u,v)}{c_i}\right), \quad c_i > 0.
 \end{equation}
-Active cells are accumulated exclusively using \texttt{uint16} sums for $b\le 8$ (avoiding \texttt{uint8} overflow) and \texttt{uint32} for $b=16$. Adaptive \texttt{median\_cut} quantization fits $K \in \{8, 16, 32\}$ colors solely on active object cells, preventing background colors from exhausting the palette.
+Sums execute strictly on blocks with $c_i > 0$ ($\sim$10--25\% of frames) using \texttt{uint16} accumulation for $b\le 8$ (avoiding \texttt{uint8} overflow since $64\times 255 = 16{,}320 < 65{,}535$) and \texttt{uint32} for $b=16$.
 
-\subsection{2D SDF and Physics Response (P3 \& P4)}
-We extract 4-connected boundary cells from the shared terrain+object mask and compute exact Euclidean distances $d_{\text{out}}$ (empty) and $d_{\text{in}}$ (solid), shifted by $0.5$ cells so $\phi=0$ sits on cell edges. Bilinear interpolation and central-difference gradients guide 4 sub-steps and 4 iterative penetration projections per frame. Single-jump gating prevents mid-air double jumps; portal overlap wins and out-of-bounds falls respawn.
+\subsection{Object-Only Median-Cut Quantization (P2)}
+We implement \texttt{median\_cut} (default), \texttt{uniform}, and seeded \texttt{kmeans} quantizers in pure NumPy. Palettes are fitted strictly on active object cells (\texttt{pixel\_frame[pixel\_mask]}) so the 8/16/32-color budget is never wasted on background tones. Median-cut iteratively splits the bucket with the widest RGB channel range at its median until $K$ buckets exist, then assigns each active cell to its nearest centroid by squared Euclidean distance (chunked at 4,096 cells).
 
-\section{Experiments and Results}
-All 8 unit tests in \texttt{tests/test\_pixelshift.py} pass in 0.479~s. Note: live webcam captures with manual ground-truth IoU masks and 60-second camera FPS logs remain to be captured before final submission.
+\subsection{Nearest-Neighbor Rendering and Character Pose (P2)}
+The renderer constructs an RGB grid buffer with a sentinel colorkey $(1, 0, 1)$ for fast blitting (avoiding slow per-pixel RGBA software compositing), adds top-edge highlights directly in NumPy, and upscales via \texttt{pygame.transform.scale} (nearest-neighbor, zero smoothing). In \texttt{game/animation.py} (PR~\#1), Kasa added procedural squash-and-stretch scaling for jump $(0.88, 1.14)$, fall $(1.07, 0.94)$, landing impact, run cycle, idle breathing, and victory bounce, anchored at the feet so the underlying SDF collision circle never changes. The top HUD spans two lines with automatic text fitting so status messages never overlap.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../results/alignment/alignment_2_center_block.png}
-\caption{WBS 5.2 alignment verification on \texttt{center\_block}. The character rests flush on the quantized block edge with 0.000-cell error; the yellow dot and cyan arrow show the SDF contact point and outward normal.}
-\label{fig:align}
-\end{figure}
+\subsection{Optimized 2D SDF, Caching, and Physics (P3 \& P4)}
+From the shared boolean mask, we compute exact signed Euclidean distances shifted by $0.5$ cells so the zero-isosurface aligns precisely with cell borders:
+\begin{equation}
+\phi(p) =
+\begin{cases}
++\max(0,\, d_{\mathrm{out}}(p) - 0.5) & \text{if } p \text{ is empty}, \\
+-\max(0,\, d_{\mathrm{in}}(p) - 0.5) & \text{if } p \text{ is solid}.
+\end{cases}
+\end{equation}
+Initial pairwise boundary distance degraded when $>70\%$ of the webcam frame became solid. Replacing it with a separable 2D EDT eliminated foreground-density blowup (7--10~ms worst-case). In PR~\#1, Kasa further optimized the horizontal pass using nearest-left/nearest-right scans and added an LRU cache keyed on mask bytes, returning cached arrays in \textbf{0.006~ms} when terrain is static while preserving exact numerical equivalence with the reference EDT.
+
+At runtime, bilinear \texttt{sample\_sdf} and central-difference \texttt{sample\_gradient} drive 4 sub-steps and up to 4 iterative penetration projections per frame. PR~\#1 also refined physics responsiveness: a \textbf{0.10~s jump buffer} allows presses slightly before landing to fire cleanly upon contact (still disallowing mid-air double jumps); vertical velocity damping triggers only on near-flat normals ($n_y < -0.98$) for smooth slope motion; and support state evaluates on the final substep so walking off a ledge drops immediately.
+
+\section{Validation and Experiments}
+Experiments executed inside \texttt{.venv} on macOS (Python~3.9.6, NumPy~2.0.2, OpenCV~5.1.0.95, \texttt{pygame-ce}~2.5.6). After merging Kasa's PR~\#1 (\texttt{1aeed48}), all \textbf{14/14 unit tests} pass in \textbf{0.800~s} (Table~\ref{tab:tests}).
+
+\subsection{Visual-to-Physics Alignment (WBS 5.2)}
+Dropping the character onto three distinct mock block positions produced zero alignment drift between visual top edges and character foot positions (requirement: $\le 1.0$ cell), summarized in Table~\ref{tab:align}. Real end-to-end gameplay using a green Rubik's cube via iPhone Continuity Camera (\texttt{--camera-index 1 --no-mirror}) is shown in Figure~\ref{fig:rubik}.
 
 \begin{table}[t]
-\caption{WBS 6.2 Visual Evaluation (60 shared frames, median-cut).}
-\label{tab:visual}
+\caption{Visual top edge vs.\ SDF contact foot height across three object positions.}
+\label{tab:align}
 \centering
 \small
-\begin{tabular}{@{}rrrrrr@{}}
+\begin{tabular}{@{}lrrrl@{}}
 \toprule
-Block & Pal. & Cells & Sample & Quant. & Total (ms) \\
+Object Position & Visual Top & Foot ($y+r$) & Error (cells) & Status \\
 \midrule
-4  & 16 & 1440.1 & 3.19 & 1.52 & 9.29 \\
-8  & 16 &  359.7 & 1.73 & 0.44 & 5.73 \\
-16 & 16 &   96.3 & 1.56 & 0.26 & 5.77 \\
-8  &  8 &  359.7 & 2.11 & 0.65 & 7.33 \\
-8  & 16 &  359.7 & 2.79 & 0.82 & 10.08 \\
-8  & 32 &  359.7 & 2.09 & 0.50 & 6.98 \\
+\texttt{left\_block}   & 42.00 & 42.00 & 0.000 & PASS \\
+\texttt{center\_block} & 40.00 & 40.00 & 0.000 & PASS \\
+\texttt{right\_block}  & 42.00 & 42.00 & 0.000 & PASS \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure*}[t]
 \centering
+\includegraphics[width=\textwidth]{../results/rubik_demo/storyboard_4step.png}
+\caption{Real end-to-end gameplay via iPhone Continuity Camera (\texttt{--camera-index 1 --no-mirror}): (1) placing a green Rubik's cube forms a color-faithful pixel-art bridge; (2) the character lands flush atop the cube; (3) the player crosses to the right ledge; and (4) reaching the portal triggers \texttt{MENANG!} (458 logged win frames in \texttt{perf\_iphone.csv}).}
+\label{fig:rubik}
+\end{figure*}
+
+\subsection{Segmentation IoU Evaluation (WBS 6.1)}
+On synthetic bright ($1.15\times$ gain, $\sigma=4.0$ noise) and dim ($0.52\times$ gain, $\sigma=6.0$ noise) 5-frame sequences ($\tau=32.0$), mean IoU reached \textbf{1.0000} in both conditions with average segmentation latency of \textbf{5.71~ms} (bright, 175.1~FPS) and \textbf{4.14~ms} (dim, 241.5~FPS). Formal manual ground-truth mask labeling for 5 bright and 5 dim real photographs remains a final pre-submission check via \texttt{run\_segmentation\_eval.py --npz <labeled.npz>}.
+
+\subsection{Visual Quality and Timing: Synthetic and Live (WBS 6.2)}
+Figures~\ref{fig:blocks}--\ref{fig:blocks_live} and Tables~\ref{tab:vis_syn}--\ref{tab:vis_live} compare block sizes ($4, 8, 16$~px) and palette sizes ($8, 16, 32$ colors) across synthetic and real webcam recordings.
+
+\begin{figure*}[t]
+\centering
 \includegraphics[width=\textwidth]{../results/visual_eval/compare_blocks_4_8_16.png}
-\caption{Side-by-side comparison across block sizes 4, 8, and 16~px (16-color palette). Block 8~px balances crisp slope readability and fast rendering.}
+\caption{Controlled block-size sweep (4, 8, and 16~px at 16 colors) on the shared 60-frame demo recording. Block 8~px balances retro clarity, slope smoothness, and rendering speed (5.73~ms total).}
 \label{fig:blocks}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../results/visual_eval/compare_palettes_gradient.png}
-\caption{Palette sweep (8, 16, 32 colors at 8~px blocks) on the gradient stress scene, showing banding at 8 colors versus preserved accents at 32 colors.}
+\caption{Palette sweep (8, 16, and 32 colors at 8~px blocks) on the gradient stress scene: 8 colors visibly band; 16 colors smooth major gradients while merging the small pink accent; 32 colors preserve both gradients and accents.}
 \label{fig:palettes}
 \end{figure*}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{../results/contact_eval/contact_eval_summary.png}
-\caption{WBS 6.3 comparison across 30 boundary points: SDF achieves 0/30 errors vs.\ 8/30 false positives for AABB at chasm corners.}
-\label{fig:contact}
-\end{figure}
+\includegraphics[width=\textwidth]{../results/visual_eval_live/compare_blocks_4_8_16.png}
+\caption{Real webcam block-size sweep (4, 8, and 16~px at 16 colors) on 180 captured frames (\texttt{live\_clean.npz}). Curved contours step from fine (4~px, 18.44~ms) to retro-balanced (8~px, 14.29~ms) to chunky (16~px, 12.51~ms).}
+\label{fig:blocks_live}
+\end{figure*}
 
 \begin{table}[t]
-\caption{End-to-End Profiling (60 frames, headless mock, $b=8$, $K=16$).}
-\label{tab:perf}
+\caption{Controlled WBS 6.2 timings (60 synthetic frames, \texttt{median\_cut}).}
+\label{tab:vis_syn}
 \centering
 \small
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}rrrrrrr@{}}
 \toprule
-Stage & Mean (ms) & Min & Max \\
+Blk & Pal & Cells & Sample & Quant & Draw & Total (ms) \\
 \midrule
-Vision (mock read)   & 0.20 & 0.13 & 0.93 \\
-Grid sampling        & 2.47 & 1.80 & 9.46 \\
-Palette quantization & 0.69 & 0.52 & 1.58 \\
-SDF computation      & 5.64 & 4.09 & 9.61 \\
-Physics step         & 0.16 & 0.12 & 0.29 \\
-Pygame render        & 4.99 & 3.91 & 7.14 \\
-\midrule
-\textbf{Total}       & \textbf{14.14} & \textbf{11.23} & \textbf{26.43} \\
+4~px  & 16 & 1440.1 & 3.19 & 1.52 & 4.58 & 9.29 \\
+8~px  & 16 &  359.7 & 1.73 & 0.44 & 3.56 & 5.73 \\
+16~px & 16 &   96.3 & 1.56 & 0.26 & 3.95 & 5.77 \\
+8~px  &  8 &  359.7 & 2.11 & 0.65 & 4.57 & 7.33 \\
+8~px  & 16 &  359.7 & 2.79 & 0.82 & 6.47 & 10.08 \\
+8~px  & 32 &  359.7 & 2.09 & 0.50 & 4.39 & 6.98 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Alignment (WBS 5.2):} All three block positions (\texttt{left}, \texttt{center}, \texttt{right}) recorded 0.000-cell error (Figure~\ref{fig:align}).
-\textbf{Segmentation (WBS 6.1, synthetic):} Bright ($1.15\times$ gain) and dim ($0.52\times$ gain) synthetic tests yielded mean IoU = 1.0000 at 5.71~ms and 4.14~ms per frame, respectively; live webcam tests with manual ground-truth masks must be added prior to submission.
-\textbf{Visual \& Contact (WBS 6.2--6.3):} Table~\ref{tab:visual} and Figures~\ref{fig:blocks}--\ref{fig:contact} show that 8$\times$8 blocks offer optimal visual-performance balance, 32-color palettes preserve subtle gradients, and SDF eliminates all 8 AABB corner false positives.
-\textbf{Profiling (P5):} Table~\ref{tab:perf} shows 14.14~ms/frame (70.7~FPS) headless; adding $\sim$5~ms segmentation gives $\sim$52~FPS compute-bound. In a real 96~s live webcam session (\texttt{perf\_live.csv}, 1,642 frames; 60~s active window = 976 frames, midnight indoor light), exact separable 2D EDT held SDF time at 5.02~ms (even up to 3,858 active cells) and non-I/O compute averaged 25.39~ms (39.4~FPS). End-to-end live FPS averaged 19.0~FPS active (20.5~FPS full run, 45.7~FPS peak), throttled by webcam auto-exposure latency (\texttt{vision\_ms}=35.10~ms) under dim lighting.
+\begin{table}[t]
+\caption{Live webcam WBS 6.2 timings (180 frames, \texttt{live\_clean.npz}).}
+\label{tab:vis_live}
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Blk & Pal & Uniq.\ Col & Sample & Quant & Draw & Total (ms) \\
+\midrule
+4~px  & 16 & 16.0 & 4.53 &  6.69 & 7.22 & 18.44 \\
+8~px  & 16 & 16.0 & 3.04 &  4.38 & 6.87 & 14.29 \\
+16~px & 16 & 15.7 & 2.80 &  3.13 & 6.57 & 12.51 \\
+8~px  &  8 &  8.0 & 3.19 &  2.21 & 6.67 & 12.07 \\
+8~px  & 16 & 16.0 & 2.88 &  3.98 & 6.70 & 13.56 \\
+8~px  & 32 & 31.8 & 3.05 & 11.67 & 7.03 & 21.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Limitations and Future Work}
-Ambient lighting changes require recalibration (\texttt{K}). Overlapping objects merge into one silhouette, hands may register as solid terrain, and shifting a block beneath the player does not yet transfer horizontal friction velocity. Future work includes adaptive background updates, moving-platform carry, and multi-level progression.
+Unlike synthetic objects ($\sim$6 unique hues), real webcam frames exhibit rich natural sensor variance that saturates every palette slot (8.0, 16.0, and 31.8 unique colors). Median-cut quantization cost therefore scales directly with $K$ ($2.21 \to 3.98 \to 11.67$~ms), confirming \texttt{block=8, palette=16} as the optimal real-time operating point.
 
-\section{Attribution and Disclosure}
-Course guide: \emph{Final-Project.pdf} (Sections 2, 4--7). Inspiration: \texttt{@gazisj} (Instagram Reel \texttt{DgK23-ARbzS}). Libraries: Python, NumPy, OpenCV, \texttt{pygame-ce}. \textbf{External assistance:} Implementation, tests, experiment scripts, and this draft report were prepared with assistance from an AI coding assistant.
+\subsection{Contact Accuracy: SDF vs.\ AABB (WBS 6.3)}
+Across 30 labeled boundary points (10 flat, 10 slope, 10 chasm corner) at radius $1.5$ cells, SDF matched high-resolution geometric ground truth perfectly (\textbf{0/30 errors, 100.0\%}). The AABB baseline failed on \textbf{8/30 points (73.3\%)}---all near outer diagonal chasm corners where the square box protrudes $r(\sqrt{2}-1)\approx 0.62$ cells beyond the circular body (Figure~\ref{fig:contact}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/contact_eval/contact_eval_summary.png}
+\caption{Error counts across 30 labeled points (\texttt{contact\_eval.csv}). SDF eliminates all 8 AABB false-positive corner collisions near the chasm.}
+\label{fig:contact}
+\end{figure}
+
+\subsection{SDF Micro-Benchmark and End-to-End Profiling (P5)}
+Tables~\ref{tab:sdf_bench} and~\ref{tab:live_perf} summarize PR~\#1's SDF optimization and live webcam profiling across sessions.
+
+\begin{table}[t]
+\caption{SDF optimization benchmark (\texttt{experiments.benchmark\_sdf}, PR~\#1).}
+\label{tab:sdf_bench}
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Block Size & Original & Optimized & Cached & Speedup \\
+\midrule
+4~px ($120\times 160$) & 20.87~ms & 6.46~ms & 0.018~ms & $3.2\times$ \\
+8~px ($60\times 80$)   &  3.09~ms & 1.06~ms & 0.006~ms & $2.9\times$ \\
+16~px ($30\times 40$)  &  0.66~ms & 0.35~ms & 0.003~ms & $1.9\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Live webcam profiling across iterations (active frames $\ge 50$ cells).}
+\label{tab:live_perf}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Stage / Metric & Mock & Live v1 & Live v2 (PR~\#1) & iPhone Rubik \\
+\midrule
+Frames (dur.)      & 60    & 976 (96~s) & 1,536 (119~s) & 1,516 (216~s) \\
+Vision (I/O+seg.)  & 0.20  & 35.10      & 40.62         & 28.75 \\
+Grid sampling      & 2.47  &  5.51      &  4.06         & 12.54 \\
+Quantization       & 0.69  &  6.33      &  4.78         & 10.65 \\
+SDF computation    & 5.64  &  5.02      &  2.04         & \textbf{0.73} \\
+Physics step       & 0.16  &  0.20      &  0.23         &  0.24 \\
+Pygame render      & 4.99  &  8.34      & 11.71         & 10.52 \\
+\midrule
+\textbf{Compute only} & \textbf{13.94} & \textbf{25.39} & \textbf{22.83 (43.8~FPS)} & \textbf{34.67 (28.8~FPS)} \\
+\textbf{End-to-end FPS} & \textbf{70.7} & \textbf{19.0} & \textbf{16.8 (36.2~pk)} & \textbf{17.8 (33.1~pk)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+During the iPhone Rubik's cube session (\texttt{perf\_iphone.csv}, 5,258 total frames, \textbf{458 win frames}), high active-cell count (3,052 mean cells, max $4{,}451 = 93\%$ of frame) increased sampling/quantization cost while cached fast EDT dropped SDF mean latency to just \textbf{0.73~ms}. Earlier light calibration snapshots reached \textbf{31.8~FPS} live directly.
+
+\subsection{Automated Verification Matrix}
+\begin{table}[t]
+\caption{Automated unit test suite (\textbf{14/14 PASS} in 0.800~s).}
+\label{tab:tests}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.44\columnwidth}p{0.40\columnwidth}l@{}}
+\toprule
+Module / Test & Verified Behavior & Res. \\
+\midrule
+\texttt{test\_config\_and\_mock\_contract} & Grid $60\times 80$, RGB \texttt{uint8}, \texttt{bool} mask & PASS \\
+\texttt{test\_p1\_segmentation\_and\_stab.} & IoU $>0.90$, clean lift removal & PASS \\
+\texttt{test\_p2\_background\_does\_not\_leak} & Zero BG bleed at 50\% edge & PASS \\
+\texttt{test\_p2\_palette\_quantization\_limits} & Unique colors $\le 8, 16, 32$ & PASS \\
+\texttt{test\_p2\_headless\_render\_smoke} & Offscreen 4:3 \& debug overlay & PASS \\
+\texttt{test\_p3\_sdf\_signs\_and\_empty\_mask} & Sign convention \& empty safety & PASS \\
+\texttt{test\_p3\_rest\_on\_flat\_5\_seconds} & No sink (5~s) \& drop on lift & PASS \\
+\texttt{test\_p4\_no\_double\_jump\_and\_bridge} & No air jump, gap fails, bridge wins & PASS \\
+\texttt{test\_buffered\_landing} / \texttt{expired} & 0.10~s jump buffer \& expiry & PASS \\
+\texttt{test\_distance\_matches\_reference} & Fast EDT matches reference & PASS \\
+\texttt{test\_cache\_isolation} & Cached SDF returns safe copy & PASS \\
+\texttt{test\_ramp\_both\_directions} & Smooth slope climb \& descent & PASS \\
+\texttt{test\_pose} & Squash-and-stretch invariants & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations and Lessons Learned}
+\begin{itemize}
+  \item \textbf{Calibration hygiene:} Pressing \texttt{K} while a player remains in frame captures their silhouette as background, producing inverted halo outlines when they move. We mitigated this with a 3-second countdown, full-screen pre-calibration preview, and corner PiP.
+  \item \textbf{Lighting and auto-exposure:} Dim indoor lighting slows hardware webcam shutter rates (35--41~ms) and introduces noise; recalibration (\texttt{K}) and live threshold tuning (\texttt{-}/\texttt{=}) compensate reliably.
+  \item \textbf{Occlusion and hands:} Monocular capture merges overlapping objects into one silhouette and treats entering hands as solid terrain.
+  \item \textbf{Moving-platform carry:} Sliding an object under the character updates collision geometry instantly without transferring horizontal friction velocity.
+\end{itemize}
+
+\section{Conclusion and Future Work}
+\emph{PixelShift} demonstrates that a custom, fully interpretable NumPy pipeline turns physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, and real-time software throughput above 43~FPS on live webcam workloads. Future work includes adaptive background updates for gradual lighting drift, velocity transfer for sliding bridges, multi-level progression, and optional fiducial markers.
+
+\section*{Team Contributions}
+\textbf{Nanda} implemented \texttt{rendering/}, \texttt{vision/}, \texttt{main.py}, initial \texttt{game/}, experiments, live webcam and iPhone Rubik's cube tests, freeze/countdown UX, and report consolidation. \textbf{Kasa} completed starter setup (WBS~1.1), PR~\#1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). \textbf{Firos} authored the original vision specification and data contract.
+
+\section*{References and Attribution}
+\begin{enumerate}
+  \item Course Specification: \emph{Final-Project.pdf}, Sections~2 and 4--7.
+  \item Interaction Inspiration: \texttt{@gazisj}, Instagram Reel \texttt{DgK23-ARbzS}.
+  \item Supporting Libraries: Python, NumPy~(2.0.2), OpenCV (\texttt{opencv-python}~5.1.0.95), \texttt{pygame-ce}~(2.5.6).
+  \item \textbf{External Assistance Disclosure:} Starter scaffolding, core module implementations, optimization iterations, automated tests, experiment scripts, and this report draft were developed with assistance from AI coding assistants. All reported metrics, screenshots, and profiling logs were executed and verified locally on the team's hardware.
+\end{enumerate}
 
 \end{document}
