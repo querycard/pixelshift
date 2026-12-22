@@ -6,56 +6,81 @@
 <style>
   @page {
     size: letter;
-    margin: 0.65in 0.60in 0.68in 0.60in;
+    margin: 0.78in 0.72in 0.78in 0.72in;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 8.5pt;
+      color: #000000;
+    }
+  }
+  @page :first {
+    @bottom-center {
+      content: none;
+    }
   }
   * { box-sizing: border-box; }
   body {
     font-family: "Times New Roman", Georgia, "Liberation Serif", serif;
-    font-size: 9.4pt;
-    line-height: 1.33;
+    font-size: 9pt;
+    line-height: 1.28;
     color: #000000;
     background: #ffffff;
     margin: 0;
   }
   .title-block {
     text-align: center;
-    margin-bottom: 12pt;
-    border-bottom: 1.2pt solid #000000;
-    padding-bottom: 9pt;
+    margin: 4pt 0 14pt 0;
+    padding-bottom: 4pt;
   }
   .tag {
-    display: inline-block;
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 7.2pt;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    background: #ffffff;
-    color: #000000;
-    border: 0.8pt solid #000000;
-    padding: 2px 7px;
+    display: block;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #222222;
     margin-bottom: 6pt;
   }
   h1.title {
-    font-size: 18pt;
-    line-height: 1.16;
-    margin: 4pt 0 6pt 0;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 16.5pt;
+    line-height: 1.2;
+    margin: 0 0 10pt 0;
     font-weight: 700;
     color: #000000;
   }
-  .authors {
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 9pt;
+  .authors-grid {
+    display: flex;
+    justify-content: center;
+    gap: 18pt;
+    margin: 0 auto 6pt auto;
+    text-align: center;
+  }
+  .author-col {
+    flex: 1;
+    max-width: 2.15in;
+    font-family: "Times New Roman", Georgia, serif;
+  }
+  .author-name {
+    font-size: 10.2pt;
+    font-weight: 400;
     color: #000000;
-    margin-bottom: 3pt;
+    margin-bottom: 1.5pt;
+  }
+  .author-role {
+    font-size: 8.2pt;
+    line-height: 1.24;
+    color: #111111;
   }
   .meta {
     font-size: 7.8pt;
-    color: #333333;
-    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #222222;
+    font-family: "Times New Roman", Georgia, serif;
+    margin-top: 4pt;
   }
   .columns {
     column-count: 2;
-    column-gap: 0.28in;
+    column-gap: 0.30in;
     text-align: justify;
     hyphens: auto;
   }
@@ -65,56 +90,61 @@
   }
   .fig.span-all { break-inside: avoid; }
   h2 {
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 10.2pt;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 10.5pt;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    text-transform: none;
+    letter-spacing: 0;
     color: #000000;
-    margin: 11pt 0 4pt 0;
-    border-bottom: 0.8pt solid #000000;
-    padding-bottom: 1.5pt;
+    margin: 12pt 0 4pt 0;
+    border-bottom: none;
+    padding-bottom: 0;
     break-after: avoid;
   }
   h3 {
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 8.9pt;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 9.4pt;
     font-weight: 700;
     color: #000000;
-    margin: 7pt 0 2.5pt 0;
+    margin: 8pt 0 2.5pt 0;
     break-after: avoid;
   }
-  p { margin: 0 0 5.5pt 0; }
-  ul, ol { margin: 2pt 0 6pt 14pt; padding: 0; }
+  p {
+    margin: 0 0 2pt 0;
+    text-indent: 0;
+  }
+  p + p {
+    text-indent: 1.2em;
+  }
+  ul, ol { margin: 3pt 0 6pt 14pt; padding: 0; }
   li { margin-bottom: 2.5pt; }
   code {
     font-family: "Menlo", "Consolas", monospace;
-    font-size: 7.4pt;
+    font-size: 7.8pt;
     color: #000000;
-    background: #f2f2f2;
-    border: 0.4pt solid #cccccc;
-    padding: 0 2.2px;
+    background: transparent;
+    border: none;
+    padding: 0;
   }
   .eq {
     font-family: "Times New Roman", Georgia, serif;
     font-style: italic;
     text-align: center;
     color: #000000;
-    background: #ffffff;
-    border-top: 0.6pt solid #000000;
-    border-bottom: 0.6pt solid #000000;
+    background: transparent;
+    border: none;
     padding: 4pt 6pt;
     margin: 5pt 0 6pt 0;
-    font-size: 8.5pt;
+    font-size: 9pt;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .callout {
-    background: #ffffff;
-    border: 0.7pt solid #000000;
-    padding: 5pt 7pt;
-    margin: 6pt 0;
-    font-size: 8.0pt;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 8pt 0 4pt 0;
+    font-size: 9pt;
     line-height: 1.28;
     color: #000000;
     break-inside: avoid;
@@ -122,82 +152,91 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 7.5pt;
-    margin: 4pt 0 6pt 0;
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    border-top: 1.1pt solid #000000;
-    border-bottom: 1.1pt solid #000000;
+    font-size: 7.8pt;
+    margin: 4pt 0 8pt 0;
+    font-family: "Times New Roman", Georgia, serif;
+    text-align: left;
+    hyphens: none;
+    border-top: 1pt solid #000000;
+    border-bottom: 1pt solid #000000;
     break-inside: avoid;
+  }
+  table code {
+    font-size: 6.6pt;
   }
   th {
     background: #ffffff;
     color: #000000;
     font-weight: 700;
-    padding: 3.2pt 3.6pt;
+    padding: 3pt 3.5pt;
     text-align: left;
-    border-bottom: 0.8pt solid #000000;
+    border-bottom: 0.5pt solid #000000;
   }
   th.num, td.num { text-align: right; }
   td {
-    border-bottom: 0.4pt solid #bbbbbb;
-    padding: 2.8pt 3.6pt;
+    border-bottom: none;
+    padding: 2.2pt 3.5pt;
     color: #000000;
   }
   tr.bold td {
     font-weight: 700;
-    background: #f2f2f2;
-    border-top: 0.8pt solid #000000;
+    background: transparent;
+    border-top: 0.5pt solid #000000;
     border-bottom: none;
   }
   .fig {
-    margin: 7pt 0 8pt 0;
+    margin: 8pt 0 9pt 0;
     text-align: center;
     break-inside: avoid;
   }
   .fig img {
     max-width: 100%;
     height: auto;
-    border: 0.7pt solid #000000;
+    border: none;
   }
   .caption {
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 7.5pt;
-    line-height: 1.26;
-    color: #111111;
-    text-align: left;
-    margin-top: 3pt;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 8.2pt;
+    line-height: 1.25;
+    color: #000000;
+    text-align: justify;
+    margin-top: 4pt;
   }
   .caption b { color: #000000; }
   .arch-svg {
     width: 100%;
-    border: 0.8pt solid #000000;
+    border: none;
     background: #ffffff;
-    padding: 4pt;
+    padding: 2pt 0;
   }
   .abstract-box {
-    background: #ffffff;
-    border: 0.7pt solid #000000;
-    padding: 6pt 9pt;
-    margin-bottom: 8pt;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0 0 8pt 0;
   }
   .abstract-box h2 {
-    margin: 0 0 3pt 0;
+    margin: 0 0 3.5pt 0;
     border: none;
-    font-size: 9pt;
+    font-size: 10.2pt;
   }
   .table-cap {
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 7.7pt;
-    margin: 6pt 0 2pt 0;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 8.2pt;
+    line-height: 1.25;
+    margin: 7pt 0 3pt 0;
     color: #000000;
+    text-align: left;
     break-after: avoid;
   }
   .footer-note {
-    font-size: 7.6pt;
-    color: #111111;
-    border-top: 0.6pt solid #000000;
-    padding-top: 5pt;
-    margin-top: 8pt;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 8pt;
+    line-height: 1.28;
+    color: #000000;
+    border-top: none;
+    padding-top: 0;
+    margin-top: 2pt;
   }
   .two-up {
     display: flex;
@@ -214,13 +253,26 @@
 <div class="title-block span-all" style="margin-top:0;">
   <div class="tag">PixelShift Final Project Report &bull; ACM SIGGRAPH / TOG Format &bull; 22 Dec 2026</div>
   <h1 class="title">PixelShift: Real-Time Webcam-to-Pixel-Art Platformer<br>with Shared Signed Distance Field Collision</h1>
-  <div class="authors"><b>Nanda</b> (Rendering, Visual Eval, Live Integration &amp; Report) &nbsp;&bull;&nbsp; <b>Kasa</b> (Starter Setup, SDF Optimization, Physics &amp; Animation) &nbsp;&bull;&nbsp; <b>Firos</b> (Vision Spec &amp; Real Segmentation Eval)</div>
+  <div class="authors-grid">
+    <div class="author-col">
+      <div class="author-name">Nanda</div>
+      <div class="author-role">Rendering, Visual Eval, Live Integration &amp; Report</div>
+    </div>
+    <div class="author-col">
+      <div class="author-name">Kasa</div>
+      <div class="author-role">Starter Setup, SDF Optimization, Physics &amp; Animation</div>
+    </div>
+    <div class="author-col">
+      <div class="author-name">Firos</div>
+      <div class="author-role">Vision Spec &amp; Real Segmentation Eval</div>
+    </div>
+  </div>
   <div class="meta">Repository: https://github.com/querycard/pixelshift.git &nbsp;|&nbsp; Platform: Python, NumPy 2.0.2, OpenCV 5.1.0, pygame-ce 2.5.6</div>
 </div>
 
   <div class="abstract-box">
     <h2>Abstract</h2>
-    <p style="margin-bottom:0;"><i>PixelShift</i> is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, <i>PixelShift</i> preserves object colors (e.g., red books stay red) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable 3&times;3 morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is <b>0.000 grid cells</b>, real-webcam segmentation achieves <b>0.745 mean IoU</b> (bright) and <b>0.586</b> (dim) at <b>3.35 ms/frame</b>, and SDF collision achieves <b>0/30 errors (100.0%)</b> versus <b>8/30 (73.3%)</b> for an AABB baseline. After PR #1 SDF optimization (<b>1.06 ms</b> changed / <b>0.006 ms</b> cached on 8&times;8 blocks), real live webcam execution reaches <b>30.0 FPS end-to-end</b> (<b>46.5 FPS</b> compute-only) across an 88.7 s session (<code>perf_live_v3.csv</code>).</p>
+    <p style="margin-bottom:0;"><i>PixelShift</i> is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, <i>PixelShift</i> preserves object colors (e.g., red books stay red) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable 3&times;3 morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is <b>0.000 grid cells</b>, real-webcam segmentation achieves <b>0.745 mean IoU</b> (bright) and <b>0.586</b> (dim) at <b>3.35 ms/frame</b>, and SDF collision achieves <b>0/30 errors (100.0%)</b> versus <b>8/30 (73.3%)</b> for an AABB baseline. After PR #1 SDF optimization (<b>1.06 ms</b> changed / <b>0.006 ms</b> cached on 8&times;8 blocks), real live webcam execution sustains <b>30.0–32.6 FPS end-to-end</b> across 88.7–104.1 s sessions (<code>perf_live_v3.csv</code>, <code>perf_3sessions.csv</code>).</p>
   </div>
 
   <h2>1. Introduction</h2>
@@ -401,20 +453,20 @@
 
   <div class="table-cap"><b>Table 5.</b> End-to-end profiling across sessions (<code>block=8</code>, <code>palette=16</code>; PR #1 adds cached fast EDT).</div>
   <table>
-    <thead><tr><th>Stage / Metric</th><th class="num">Mock</th><th class="num">Live v2</th><th class="num">Live v3 (PR #1)</th><th class="num">iPhone Rubik</th></tr></thead>
+    <thead><tr><th>Stage / Metric</th><th class="num">Mock</th><th class="num">Live v3 (PR #1)</th><th class="num">3-Session Live</th><th class="num">iPhone Rubik</th></tr></thead>
     <tbody>
-      <tr><td>Session / Frames</td><td class="num">60</td><td class="num">1,962 (119 s)</td><td class="num">2,549 (89 s)</td><td class="num">5,258 (216 s)</td></tr>
-      <tr><td>Vision (I/O + seg.)</td><td class="num">0.20 ms</td><td class="num">37.84 ms</td><td class="num">11.80 ms</td><td class="num">18.56 ms</td></tr>
-      <tr><td>Grid sampling</td><td class="num">2.47 ms</td><td class="num">3.54 ms</td><td class="num">4.41 ms</td><td class="num">4.66 ms</td></tr>
-      <tr><td>Palette quantization</td><td class="num">0.69 ms</td><td class="num">3.83 ms</td><td class="num">4.55 ms</td><td class="num">3.11 ms</td></tr>
-      <tr><td>SDF computation</td><td class="num">5.64 ms</td><td class="num">1.68 ms</td><td class="num"><b>0.43 ms</b></td><td class="num"><b>0.23 ms</b></td></tr>
-      <tr><td>Physics step</td><td class="num">0.16 ms</td><td class="num">0.22 ms</td><td class="num">0.28 ms</td><td class="num">0.19 ms</td></tr>
-      <tr><td>Pygame render</td><td class="num">4.99 ms</td><td class="num">11.59 ms</td><td class="num">11.86 ms</td><td class="num">13.51 ms</td></tr>
-      <tr class="bold"><td>Compute only</td><td class="num">13.94 ms</td><td class="num">20.86 ms (48.0 FPS)</td><td class="num">21.53 ms (46.5 FPS)</td><td class="num">21.70 ms (46.1 FPS)</td></tr>
-      <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num">17.0 (32.4 P95)</td><td class="num"><b>30.0 (66.9 P95)</b></td><td class="num">24.8 (58.6 P95)*</td></tr>
+      <tr><td>Session / Frames</td><td class="num">60</td><td class="num">2,549 (89 s)</td><td class="num">3,245 (104 s)</td><td class="num">5,258 (216 s)</td></tr>
+      <tr><td>Vision (I/O + seg.)</td><td class="num">0.20 ms</td><td class="num">11.80 ms</td><td class="num">22.95 ms</td><td class="num">18.56 ms</td></tr>
+      <tr><td>Grid sampling</td><td class="num">2.47 ms</td><td class="num">4.41 ms</td><td class="num">1.30 ms</td><td class="num">4.66 ms</td></tr>
+      <tr><td>Palette quantization</td><td class="num">0.69 ms</td><td class="num">4.55 ms</td><td class="num">1.42 ms</td><td class="num">3.11 ms</td></tr>
+      <tr><td>SDF computation</td><td class="num">5.64 ms</td><td class="num"><b>0.43 ms</b></td><td class="num"><b>0.29 ms</b></td><td class="num"><b>0.23 ms</b></td></tr>
+      <tr><td>Physics step</td><td class="num">0.16 ms</td><td class="num">0.28 ms</td><td class="num">0.03 ms</td><td class="num">0.19 ms</td></tr>
+      <tr><td>Pygame render</td><td class="num">4.99 ms</td><td class="num">11.86 ms</td><td class="num">4.67 ms</td><td class="num">13.51 ms</td></tr>
+      <tr class="bold"><td>Compute only</td><td class="num">13.94 ms</td><td class="num">21.53 ms (46.5 FPS)</td><td class="num">7.71 ms (129.7 FPS)</td><td class="num">21.70 ms (46.1 FPS)</td></tr>
+      <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num"><b>30.0 (66.9 P95)</b></td><td class="num"><b>32.6 (145.3 P95)</b></td><td class="num">24.8 (58.6 P95)*</td></tr>
     </tbody>
   </table>
-  <p>*In well-lit live operation (<code>perf_live_v3.csv</code>, 88.7 s), reduced webcam shutter latency (11.80 ms) lets the full pipeline sustain <b>30.0 FPS end-to-end</b> (meeting the P5 &ge;30 FPS / 60 s target) with <b>46.5 FPS</b> software compute throughput; our 3-session live run (<code>perf_3sessions.csv</code>, 104.1 s, 504 win frames) further sustained <b>32.6 FPS end-to-end</b> (129.7 FPS compute-only). The iPhone Rubik's cube session (<code>perf_iphone.csv</code>, <b>458 win frames</b>) averaged 24.8 FPS overall (46.1 FPS compute-only) while cached fast EDT held SDF mean latency to <b>0.23–0.43 ms</b>.</p>
+  <p>*In well-lit live operation (<code>perf_live_v3.csv</code>, 88.7 s; <code>perf_3sessions.csv</code>, 104.1 s, 504 win frames), the full pipeline sustains <b>30.0–32.6 FPS end-to-end</b> (meeting the P5 &ge;30 FPS / 60 s target) with <b>46.5–129.7 FPS</b> software compute throughput, while dim indoor runs (<code>perf_live_v2.csv</code>) dropped to 17.0 FPS due to 37.84 ms hardware shutter exposure. The iPhone Rubik's cube session (<code>perf_iphone.csv</code>, <b>458 win frames</b>) averaged 24.8 FPS overall (46.1 FPS compute-only) while cached fast EDT held SDF mean latency to <b>0.23–0.43 ms</b>.</p>
 
   <h3>4.6 Automated Verification Matrix</h3>
   <div class="table-cap"><b>Table 6.</b> Automated unit test suite (<code>14/14 PASS</code> in 0.800 s).</div>
@@ -446,7 +498,7 @@
   </ul>
 
   <h2>6. Conclusion &amp; Future Work</h2>
-  <p><i>PixelShift</i> demonstrates that a custom, fully interpretable NumPy pipeline turns physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, 0.745 bright-light real-webcam segmentation IoU, and <b>30.0 FPS end-to-end</b> (46.5 FPS compute-only) live webcam performance. Future work includes adaptive background updates for gradual lighting drift, velocity transfer for sliding bridges, multi-level progression, and optional fiducial markers.</p>
+  <p><i>PixelShift</i> demonstrates that a custom, fully interpretable NumPy pipeline turns physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, 0.745 bright-light real-webcam segmentation IoU, and <b>30.0–32.6 FPS end-to-end</b> live webcam performance across 3/3 consecutive winning sessions. Future work includes adaptive background updates for gradual lighting drift, velocity transfer for sliding bridges, multi-level progression, and optional fiducial markers.</p>
 
   <div class="callout">
     <b>Team Contributions:</b> <b>Nanda</b> implemented <code>rendering/</code>, <code>vision/</code>, <code>main.py</code>, initial <code>game/</code>, experiments, live webcam tests, and report consolidation. <b>Kasa</b> completed starter setup, PR #1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). <b>Firos</b> authored the original vision specification, data contract, real-webcam lighting dataset &amp; manual ground-truth IoU evaluation, and 3-session live verification.
