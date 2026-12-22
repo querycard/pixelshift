@@ -244,8 +244,6 @@ Pygame render      & 4.99  & 11.86         &  4.67         & 13.51 \\
 \end{tabular}
 \end{table}
 
-In well-lit live operation (\texttt{perf\_live\_v3.csv}, 88.7~s; \texttt{perf\_3sessions.csv}, 104.1~s, \textbf{504 win frames}), the full pipeline sustains \textbf{30.0--32.6~FPS end-to-end} (meeting the P5 $\ge 30$~FPS / 60~s target) with \textbf{46.5--129.7~FPS} software compute throughput, while dim indoor runs (\texttt{perf\_live\_v2.csv}) dropped to 17.0~FPS due to 37.84~ms hardware shutter exposure. The iPhone Rubik's cube session (\texttt{perf\_iphone.csv}, \textbf{458 win frames}) averaged 24.8~FPS overall (46.1~FPS compute-only) while cached fast EDT held SDF mean latency to \textbf{0.23--0.43~ms}.
-
 \subsection{Automated Verification Matrix}
 \begin{table}[t]
 \caption{Automated unit test suite (\textbf{14/14 PASS} in 0.800~s).}

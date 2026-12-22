@@ -463,10 +463,9 @@
       <tr><td>Physics step</td><td class="num">0.16 ms</td><td class="num">0.28 ms</td><td class="num">0.03 ms</td><td class="num">0.19 ms</td></tr>
       <tr><td>Pygame render</td><td class="num">4.99 ms</td><td class="num">11.86 ms</td><td class="num">4.67 ms</td><td class="num">13.51 ms</td></tr>
       <tr class="bold"><td>Compute only</td><td class="num">13.94 ms</td><td class="num">21.53 ms (46.5 FPS)</td><td class="num">7.71 ms (129.7 FPS)</td><td class="num">21.70 ms (46.1 FPS)</td></tr>
-      <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num"><b>30.0 (66.9 P95)</b></td><td class="num"><b>32.6 (145.3 P95)</b></td><td class="num">24.8 (58.6 P95)*</td></tr>
+      <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num"><b>30.0 (66.9 P95)</b></td><td class="num"><b>32.6 (145.3 P95)</b></td><td class="num">24.8 (58.6 P95)</td></tr>
     </tbody>
   </table>
-  <p>*In well-lit live operation (<code>perf_live_v3.csv</code>, 88.7 s; <code>perf_3sessions.csv</code>, 104.1 s, 504 win frames), the full pipeline sustains <b>30.0–32.6 FPS end-to-end</b> (meeting the P5 &ge;30 FPS / 60 s target) with <b>46.5–129.7 FPS</b> software compute throughput, while dim indoor runs (<code>perf_live_v2.csv</code>) dropped to 17.0 FPS due to 37.84 ms hardware shutter exposure. The iPhone Rubik's cube session (<code>perf_iphone.csv</code>, <b>458 win frames</b>) averaged 24.8 FPS overall (46.1 FPS compute-only) while cached fast EDT held SDF mean latency to <b>0.23–0.43 ms</b>.</p>
 
   <h3>4.6 Automated Verification Matrix</h3>
   <div class="table-cap"><b>Table 6.</b> Automated unit test suite (<code>14/14 PASS</code> in 0.800 s).</div>
