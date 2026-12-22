@@ -308,7 +308,7 @@
   <h2>4. Validation &amp; Experiments</h2>
   <p>Experiments executed inside <code>.venv</code> on macOS (Python 3.9.6, NumPy 2.0.2, OpenCV 5.1.0.95, pygame-ce 2.5.6). After merging Kasa's PR #1 (<code>1aeed48</code>), all <b>14/14 unit tests</b> pass in <b>0.800 s</b> (Table 6).</p>
 
-  <h3>4.1 Visual-to-Physics Alignment (WBS 5.2)</h3>
+  <h3>4.1 Visual-to-Physics Alignment</h3>
   <p>Dropping the character onto three distinct mock block positions produced zero alignment drift between visual top edges and character foot positions (requirement: &le;1.0 cell):</p>
   <div class="table-cap"><b>Table 1.</b> Visual top edge vs. SDF contact foot height across three object positions.</div>
   <table>
@@ -321,11 +321,11 @@
   </table>
 
   <div class="fig span-all">
-    <img src="../results/screenshots/storyboard_wbs55_4step.png" alt="Real 3-session live webcam gameplay storyboard (WBS 5.5)">
-    <div class="caption"><b>Figure 2.</b> Real end-to-end live webcam verification (WBS 5.5, <code>perf_wbs55_3sessions.csv</code>, 104.1 s, 32.6 FPS end-to-end): (1) pre-calibration camera preview over the empty chasm (<code>K</code>); (2) desk objects arranged across the gap form color-faithful pixel-art platforms (with live corner PiP) supporting the character flush on top; (3) reaching the portal triggers <code>MENANG!</code>; and (4) resetting via <code>R</code> completes <b>3/3 consecutive winning sessions</b> without restarting the app (504 win frames).</div>
+    <img src="../results/screenshots/storyboard_3sessions_4step.png" alt="Real 3-session live webcam gameplay storyboard">
+    <div class="caption"><b>Figure 2.</b> Real end-to-end live webcam verification (<code>perf_3sessions.csv</code>, 104.1 s, 32.6 FPS end-to-end): (1) pre-calibration camera preview over the empty chasm (<code>K</code>); (2) desk objects arranged across the gap form color-faithful pixel-art platforms (with live corner PiP) supporting the character flush on top; (3) reaching the portal triggers <code>MENANG!</code>; and (4) resetting via <code>R</code> completes <b>3/3 consecutive winning sessions</b> without restarting the app (504 win frames).</div>
   </div>
 
-  <h3>4.2 Segmentation IoU Evaluation (WBS 6.1)</h3>
+  <h3>4.2 Segmentation IoU Evaluation</h3>
   <p>After verifying <b>1.0000</b> mean IoU on synthetic bright/dim sanity tests, we captured and manually polygon-labeled <b>10 real webcam frames</b> (5 bright, 5 dim, each paired with its own calibrated background in <code>real_lighting_5plus5.npz</code>) and evaluated them at &tau;=32.0 via <code>run_segmentation_eval.py</code>:</p>
   <div class="table-cap"><b>Table 1b.</b> Real webcam segmentation IoU and latency across lighting conditions (<code>segmentation_eval.csv</code>, 5 frames each).</div>
   <table>
@@ -338,7 +338,7 @@
   </table>
   <p>Bright lighting consistently yields higher IoU (+0.159) due to stronger foreground-background color separation and lower sensor noise; under dim lighting, cast shadows and compressed RGB contrast lower recall at fixed &tau;=32.0, directly motivating our live threshold controls (<code>-</code>/<code>=</code>) and quick recalibration (<code>K</code>).</p>
 
-  <h3>4.3 Visual Quality &amp; Timing: Synthetic &amp; Live (WBS 6.2)</h3>
+  <h3>4.3 Visual Quality &amp; Timing: Synthetic &amp; Live</h3>
   <div class="fig span-all">
     <img src="../results/visual_eval/compare_blocks_4_8_16.png" alt="Block size comparison synthetic">
     <div class="caption"><b>Figure 3.</b> Controlled block-size sweep (4, 8, and 16 px at 16 colors) on the shared 60-frame demo recording. Block 8 px balances retro clarity, slope smoothness, and rendering speed (5.73 ms total).</div>
@@ -354,7 +354,7 @@
     <div class="caption"><b>Figure 5.</b> Real webcam block-size sweep (4, 8, and 16 px at 16 colors) on 180 captured frames (<code>live_clean.npz</code>). Curved contours clearly step from fine (4 px, 18.44 ms) to retro-balanced (8 px, 14.29 ms) to chunky (16 px, 12.51 ms).</div>
   </div>
 
-  <div class="table-cap"><b>Table 2.</b> Controlled WBS 6.2 timings (60 synthetic frames, <code>median_cut</code>).</div>
+  <div class="table-cap"><b>Table 2.</b> Controlled visual rendering timings (60 synthetic frames, <code>median_cut</code>).</div>
   <table>
     <thead><tr><th>Blk</th><th class="num">Pal</th><th class="num">Cells</th><th class="num">Sample</th><th class="num">Quant</th><th class="num">Draw</th><th class="num">Total (ms)</th></tr></thead>
     <tbody>
@@ -367,7 +367,7 @@
     </tbody>
   </table>
 
-  <div class="table-cap"><b>Table 3.</b> Live webcam WBS 6.2 timings (180 frames, <code>live_clean.npz</code>).</div>
+  <div class="table-cap"><b>Table 3.</b> Live webcam visual rendering timings (180 frames, <code>live_clean.npz</code>).</div>
   <table>
     <thead><tr><th>Blk</th><th class="num">Pal</th><th class="num">Uniq. Col</th><th class="num">Sample</th><th class="num">Quant</th><th class="num">Draw</th><th class="num">Total (ms)</th></tr></thead>
     <tbody>
@@ -381,7 +381,7 @@
   </table>
   <p>Unlike synthetic objects (~6 unique hues), real webcam frames exhibit rich natural sensor variance that saturates every palette slot (<code>8.0</code>, <code>16.0</code>, and <code>31.8</code> unique colors). Median-cut quantization cost therefore scales directly with <i>K</i> (<code>2.21 ms &rarr; 3.98 ms &rarr; 11.67 ms</code>), confirming <code>block=8, palette=16</code> as the optimal real-time operating point.</p>
 
-  <h3>4.4 Contact Accuracy: SDF vs. AABB (WBS 6.3)</h3>
+  <h3>4.4 Contact Accuracy: SDF vs. AABB</h3>
   <p>Across 30 labeled boundary points (10 flat, 10 slope, 10 chasm corner) at radius 1.5 cells, SDF matched high-resolution geometric ground truth perfectly (<b>0/30 errors, 100.0%</b>). The AABB baseline failed on <b>8/30 points (73.3%)</b>—all near outer diagonal chasm corners where the square box protrudes <i>r(&radic;2&minus;1) &approx; 0.62</i> cells beyond the circular body.</p>
   <div class="fig">
     <img src="../results/contact_eval/contact_eval_summary.png" alt="SDF vs AABB error comparison">
@@ -414,7 +414,7 @@
       <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num">17.0 (32.4 P95)</td><td class="num"><b>30.0 (66.9 P95)</b></td><td class="num">24.8 (58.6 P95)*</td></tr>
     </tbody>
   </table>
-  <p>*In well-lit live operation (<code>perf_live_v3.csv</code>, 88.7 s), reduced webcam shutter latency (11.80 ms) lets the full pipeline sustain <b>30.0 FPS end-to-end</b> (meeting the P5 &ge;30 FPS / 60 s target) with <b>46.5 FPS</b> software compute throughput; our 3-session WBS 5.5 run (<code>perf_wbs55_3sessions.csv</code>, 104.1 s, 504 win frames) further sustained <b>32.6 FPS end-to-end</b> (129.7 FPS compute-only). The iPhone Rubik's cube session (<code>perf_iphone.csv</code>, <b>458 win frames</b>) averaged 24.8 FPS overall (46.1 FPS compute-only) while cached fast EDT held SDF mean latency to <b>0.23–0.43 ms</b>.</p>
+  <p>*In well-lit live operation (<code>perf_live_v3.csv</code>, 88.7 s), reduced webcam shutter latency (11.80 ms) lets the full pipeline sustain <b>30.0 FPS end-to-end</b> (meeting the P5 &ge;30 FPS / 60 s target) with <b>46.5 FPS</b> software compute throughput; our 3-session live run (<code>perf_3sessions.csv</code>, 104.1 s, 504 win frames) further sustained <b>32.6 FPS end-to-end</b> (129.7 FPS compute-only). The iPhone Rubik's cube session (<code>perf_iphone.csv</code>, <b>458 win frames</b>) averaged 24.8 FPS overall (46.1 FPS compute-only) while cached fast EDT held SDF mean latency to <b>0.23–0.43 ms</b>.</p>
 
   <h3>4.6 Automated Verification Matrix</h3>
   <div class="table-cap"><b>Table 6.</b> Automated unit test suite (<code>14/14 PASS</code> in 0.800 s).</div>
@@ -449,7 +449,7 @@
   <p><i>PixelShift</i> demonstrates that a custom, fully interpretable NumPy pipeline turns physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, 0.745 bright-light real-webcam segmentation IoU, and <b>30.0 FPS end-to-end</b> (46.5 FPS compute-only) live webcam performance. Future work includes adaptive background updates for gradual lighting drift, velocity transfer for sliding bridges, multi-level progression, and optional fiducial markers.</p>
 
   <div class="callout">
-    <b>Team Contributions:</b> <b>Nanda</b> implemented <code>rendering/</code>, <code>vision/</code>, <code>main.py</code>, initial <code>game/</code>, experiments, live webcam tests, and report consolidation. <b>Kasa</b> completed starter setup (WBS 1.1), PR #1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). <b>Firos</b> authored the original vision specification, data contract, and real-webcam lighting dataset &amp; manual ground-truth IoU evaluation (WBS 6.1).
+    <b>Team Contributions:</b> <b>Nanda</b> implemented <code>rendering/</code>, <code>vision/</code>, <code>main.py</code>, initial <code>game/</code>, experiments, live webcam tests, and report consolidation. <b>Kasa</b> completed starter setup, PR #1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). <b>Firos</b> authored the original vision specification, data contract, real-webcam lighting dataset &amp; manual ground-truth IoU evaluation, and 3-session live verification.
   </div>
 
   <h2>References &amp; Attribution</h2>

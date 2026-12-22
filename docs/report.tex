@@ -21,7 +21,7 @@
 \begin{document}
 
 \begin{abstract}
-\emph{PixelShift} is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, \emph{PixelShift} preserves object colors (e.g., red books stay red, green Rubik's cubes stay green) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable $3\times 3$ morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is \textbf{0.000 grid cells}, real-webcam segmentation achieves \textbf{0.745 mean IoU} (bright) and \textbf{0.586} (dim) at \textbf{3.35~ms/frame}, and SDF collision achieves \textbf{0/30 errors (100.0\%)} versus \textbf{8/30 (73.3\%)} for an AABB baseline. After PR~\#1 SDF optimization (\textbf{1.06~ms} changed / \textbf{0.006~ms} cached on $8\times 8$ blocks), real live webcam execution sustains \textbf{30.0--32.6~FPS end-to-end} across 88.7--104.1~s sessions (\texttt{perf\_live\_v3.csv}, \texttt{perf\_wbs55\_3sessions.csv}).
+\emph{PixelShift} is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, \emph{PixelShift} preserves object colors (e.g., red books stay red, green Rubik's cubes stay green) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable $3\times 3$ morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is \textbf{0.000 grid cells}, real-webcam segmentation achieves \textbf{0.745 mean IoU} (bright) and \textbf{0.586} (dim) at \textbf{3.35~ms/frame}, and SDF collision achieves \textbf{0/30 errors (100.0\%)} versus \textbf{8/30 (73.3\%)} for an AABB baseline. After PR~\#1 SDF optimization (\textbf{1.06~ms} changed / \textbf{0.006~ms} cached on $8\times 8$ blocks), real live webcam execution sustains \textbf{30.0--32.6~FPS end-to-end} across 88.7--104.1~s sessions (\texttt{perf\_live\_v3.csv}, \texttt{perf\_3sessions.csv}).
 \end{abstract}
 
 \maketitle
@@ -80,8 +80,8 @@ At runtime, bilinear \texttt{sample\_sdf} and central-difference \texttt{sample\
 \section{Validation and Experiments}
 Experiments executed inside \texttt{.venv} on macOS (Python~3.9.6, NumPy~2.0.2, OpenCV~5.1.0.95, \texttt{pygame-ce}~2.5.6). After merging Kasa's PR~\#1 (\texttt{1aeed48}), all \textbf{14/14 unit tests} pass in \textbf{0.800~s} (Table~\ref{tab:tests}).
 
-\subsection{Visual-to-Physics Alignment (WBS 5.2)}
-Dropping the character onto three distinct mock block positions produced zero alignment drift between visual top edges and character foot positions (requirement: $\le 1.0$ cell), summarized in Table~\ref{tab:align}. Real end-to-end 3-session live webcam gameplay verification (WBS~5.5, \texttt{perf\_wbs55\_3sessions.csv}) is shown in Figure~\ref{fig:rubik}.
+\subsection{Visual-to-Physics Alignment}
+Dropping the character onto three distinct mock block positions produced zero alignment drift between visual top edges and character foot positions (requirement: $\le 1.0$ cell), summarized in Table~\ref{tab:align}. Real end-to-end 3-session live webcam gameplay verification (\texttt{perf\_3sessions.csv}) is shown in Figure~\ref{fig:rubik}.
 
 \begin{table}[t]
 \caption{Visual top edge vs.\ SDF contact foot height across three object positions.}
@@ -101,12 +101,12 @@ Object Position & Visual Top & Foot ($y+r$) & Error (cells) & Status \\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{../results/screenshots/storyboard_wbs55_4step.png}
-\caption{Real end-to-end live webcam verification (WBS~5.5, \texttt{perf\_wbs55\_3sessions.csv}, 104.1~s, 32.6~FPS end-to-end): (1) pre-calibration camera preview over the empty chasm (\texttt{K}); (2) desk objects arranged across the gap form color-faithful pixel-art platforms (with live corner PiP) supporting the character flush on top; (3) reaching the portal triggers \texttt{MENANG!}; and (4) resetting via \texttt{R} completes \textbf{3/3 consecutive winning sessions} without restarting the app (504 logged win frames).}
+\includegraphics[width=\textwidth]{../results/screenshots/storyboard_3sessions_4step.png}
+\caption{Real end-to-end live webcam verification (\texttt{perf\_3sessions.csv}, 104.1~s, 32.6~FPS end-to-end): (1) pre-calibration camera preview over the empty chasm (\texttt{K}); (2) desk objects arranged across the gap form color-faithful pixel-art platforms (with live corner PiP) supporting the character flush on top; (3) reaching the portal triggers \texttt{MENANG!}; and (4) resetting via \texttt{R} completes \textbf{3/3 consecutive winning sessions} without restarting the app (504 logged win frames).}
 \label{fig:rubik}
 \end{figure*}
 
-\subsection{Segmentation IoU Evaluation (WBS 6.1)}
+\subsection{Segmentation IoU Evaluation}
 After verifying \textbf{1.0000} mean IoU on synthetic bright/dim sanity tests, we captured and manually polygon-labeled \textbf{10 real webcam frames} (5 bright, 5 dim, each paired with its own calibrated background in \texttt{real\_lighting\_5plus5.npz}) and evaluated them at $\tau=32.0$ via \texttt{run\_segmentation\_eval.py} (Table~\ref{tab:seg_real}).
 
 \begin{table}[t]
@@ -128,7 +128,7 @@ Dim (real)    & 5 & \textbf{0.5856} & 0.487--0.730 & 3.01~ms & 332.1 \\
 
 Bright lighting consistently yields higher IoU ($+0.159$) due to stronger foreground-background color separation and lower sensor noise; under dim lighting, cast shadows and compressed RGB contrast lower recall at fixed $\tau=32.0$, directly motivating our live threshold controls (\texttt{-}/\texttt{=}) and quick recalibration (\texttt{K}).
 
-\subsection{Visual Quality and Timing: Synthetic and Live (WBS 6.2)}
+\subsection{Visual Quality and Timing: Synthetic and Live}
 Figures~\ref{fig:blocks}--\ref{fig:blocks_live} and Tables~\ref{tab:vis_syn}--\ref{tab:vis_live} compare block sizes ($4, 8, 16$~px) and palette sizes ($8, 16, 32$ colors) across synthetic and real webcam recordings.
 
 \begin{figure*}[t]
@@ -153,7 +153,7 @@ Figures~\ref{fig:blocks}--\ref{fig:blocks_live} and Tables~\ref{tab:vis_syn}--\r
 \end{figure*}
 
 \begin{table}[t]
-\caption{Controlled WBS 6.2 timings (60 synthetic frames, \texttt{median\_cut}).}
+\caption{Controlled visual rendering timings (60 synthetic frames, \texttt{median\_cut}).}
 \label{tab:vis_syn}
 \centering
 \small
@@ -172,7 +172,7 @@ Blk & Pal & Cells & Sample & Quant & Draw & Total (ms) \\
 \end{table}
 
 \begin{table}[t]
-\caption{Live webcam WBS 6.2 timings (180 frames, \texttt{live\_clean.npz}).}
+\caption{Live webcam visual rendering timings (180 frames, \texttt{live\_clean.npz}).}
 \label{tab:vis_live}
 \centering
 \small
@@ -192,7 +192,7 @@ Blk & Pal & Uniq.\ Col & Sample & Quant & Draw & Total (ms) \\
 
 Unlike synthetic objects ($\sim$6 unique hues), real webcam frames exhibit rich natural sensor variance that saturates every palette slot (8.0, 16.0, and 31.8 unique colors). Median-cut quantization cost therefore scales directly with $K$ ($2.21 \to 3.98 \to 11.67$~ms), confirming \texttt{block=8, palette=16} as the optimal real-time operating point.
 
-\subsection{Contact Accuracy: SDF vs.\ AABB (WBS 6.3)}
+\subsection{Contact Accuracy: SDF vs.\ AABB}
 Across 30 labeled boundary points (10 flat, 10 slope, 10 chasm corner) at radius $1.5$ cells, SDF matched high-resolution geometric ground truth perfectly (\textbf{0/30 errors, 100.0\%}). The AABB baseline failed on \textbf{8/30 points (73.3\%)}---all near outer diagonal chasm corners where the square box protrudes $r(\sqrt{2}-1)\approx 0.62$ cells beyond the circular body (Figure~\ref{fig:contact}).
 
 \begin{figure}[t]
@@ -244,7 +244,7 @@ Pygame render      & 4.99  & 11.59         & 11.86        & 13.51 \\
 \end{tabular}
 \end{table}
 
-In well-lit live operation (\texttt{perf\_live\_v3.csv}, 88.7~s), reduced webcam shutter latency (11.80~ms) lets the full pipeline sustain \textbf{30.0~FPS end-to-end} (meeting the P5 $\ge 30$~FPS / 60~s target) with \textbf{46.5~FPS} software compute throughput; our 3-session WBS~5.5 run (\texttt{perf\_wbs55\_3sessions.csv}, 104.1~s, \textbf{504 win frames}) further sustained \textbf{32.6~FPS end-to-end} (129.7~FPS compute-only). The iPhone Rubik's cube session (\texttt{perf\_iphone.csv}, \textbf{458 win frames}) averaged 24.8~FPS overall (46.1~FPS compute-only) while cached fast EDT held SDF mean latency to \textbf{0.23--0.43~ms}.
+In well-lit live operation (\texttt{perf\_live\_v3.csv}, 88.7~s), reduced webcam shutter latency (11.80~ms) lets the full pipeline sustain \textbf{30.0~FPS end-to-end} (meeting the P5 $\ge 30$~FPS / 60~s target) with \textbf{46.5~FPS} software compute throughput; our 3-session live run (\texttt{perf\_3sessions.csv}, 104.1~s, \textbf{504 win frames}) further sustained \textbf{32.6~FPS end-to-end} (129.7~FPS compute-only). The iPhone Rubik's cube session (\texttt{perf\_iphone.csv}, \textbf{458 win frames}) averaged 24.8~FPS overall (46.1~FPS compute-only) while cached fast EDT held SDF mean latency to \textbf{0.23--0.43~ms}.
 
 \subsection{Automated Verification Matrix}
 \begin{table}[t]
@@ -285,7 +285,7 @@ Module / Test & Verified Behavior & Res. \\
 \emph{PixelShift} demonstrates that a custom, fully interpretable NumPy pipeline turns physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, 0.745 bright-light real-webcam segmentation IoU, and \textbf{30.0--32.6~FPS end-to-end} live webcam performance across 3/3 consecutive winning sessions. Future work includes adaptive background updates for gradual lighting drift, velocity transfer for sliding bridges, multi-level progression, and optional fiducial markers.
 
 \section*{Team Contributions}
-\textbf{Nanda} implemented \texttt{rendering/}, \texttt{vision/}, \texttt{main.py}, initial \texttt{game/}, experiments, live webcam and iPhone Rubik's cube tests, freeze/countdown UX, and report consolidation. \textbf{Kasa} completed starter setup (WBS~1.1), PR~\#1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). \textbf{Firos} authored the original vision specification, data contract, real-webcam lighting dataset \& manual ground-truth IoU evaluation (WBS~6.1), and 3-session live verification (WBS~5.5).
+\textbf{Nanda} implemented \texttt{rendering/}, \texttt{vision/}, \texttt{main.py}, initial \texttt{game/}, experiments, live webcam and iPhone Rubik's cube tests, freeze/countdown UX, and report consolidation. \textbf{Kasa} completed starter setup, PR~\#1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). \textbf{Firos} authored the original vision specification, data contract, real-webcam lighting dataset \& manual ground-truth IoU evaluation, and 3-session live verification.
 
 \section*{References and Attribution}
 \begin{enumerate}

@@ -135,7 +135,7 @@ def main() -> None:
     surf.fill((22, 28, 42))
     font_h = pygame.font.SysFont("menlo,consolas,monospace", 24, bold=True)
     font_b = pygame.font.SysFont("menlo,consolas,monospace", 18)
-    surf.blit(font_h.render("WBS 6.3 | Perbandingan Keputusan Kontak (30 Titik)", True, (244, 247, 252)), (36, 28))
+    surf.blit(font_h.render("Perbandingan Keputusan Kontak SDF vs AABB (30 Titik)", True, (244, 247, 252)), (36, 28))
     surf.blit(
         font_b.render(
             f"Radius={radius:.2f} sel | Salah SDF: {sdf_errors}/30 | Salah AABB: {aabb_errors}/30",
