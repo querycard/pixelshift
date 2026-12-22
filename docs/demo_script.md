@@ -13,14 +13,15 @@ Target durasi: **10–15 menit** (tampilkan demo langsung + rekaman cadangan ber
 | 11:00 – 12:00 | Keterbatasan & Penutup | Benda saling menutupi, sensitivitas cahaya, rencana pengembangan & kredit | Semua |
 
 ## Daftar Aset Visual yang Sudah Siap dari Skrip
-- `results/alignment/alignment_1_left_block.png` — Bukti keselarasan posisi kiri (`WBS 5.2`)
-- `results/alignment/alignment_2_center_block.png` — Bukti keselarasan posisi tengah (`WBS 5.2`)
-- `results/alignment/alignment_3_right_block.png` — Bukti keselarasan posisi kanan (`WBS 5.2`)
-- `results/visual_eval/compare_blocks_4_8_16.png` — Perbandingan ukuran blok 4, 8, 16 px (`WBS 6.2`)
-- `results/visual_eval/compare_palettes_8_16_32.png` — Perbandingan palet 8, 16, 32 pada rekaman demo (`WBS 6.2`)
+- `results/rubik_demo/storyboard_4step.png` — Bukti gameplay kamera nyata 4 langkah hingga MENANG (`WBS 5.5`)
+- `results/alignment/alignment_1_left_block.png` — Bukti keselarasan posisi kiri, error `0.000` sel (`WBS 5.2`)
+- `results/alignment/alignment_2_center_block.png` — Bukti keselarasan posisi tengah, error `0.000` sel (`WBS 5.2`)
+- `results/alignment/alignment_3_right_block.png` — Bukti keselarasan posisi kanan, error `0.000` sel (`WBS 5.2`)
+- `results/visual_eval/compare_blocks_4_8_16.png` & `results/visual_eval_live/compare_blocks_4_8_16.png` — Perbandingan ukuran blok 4, 8, 16 px (`WBS 6.2`, sintetis & webcam live)
+- `results/visual_eval/compare_palettes_8_16_32.png` & `results/visual_eval_live/compare_palettes_8_16_32.png` — Perbandingan palet 8, 16, 32 (`WBS 6.2`)
 - `results/visual_eval/compare_palettes_gradient.png` — Perbandingan palet 8, 16, 32 pada objek bergradasi (`WBS 6.2`)
-- `results/contact_eval/contact_eval_summary.png` — Grafik kesalahan kontak SDF vs AABB (`WBS 6.3`)
-- `results/visual_eval/visual_eval.csv`, `results/contact_eval/contact_eval.csv`, `results/segmentation_eval/segmentation_eval.csv`
+- `results/contact_eval/contact_eval_summary.png` — Grafik kesalahan kontak SDF (`0/30`) vs AABB (`8/30`) (`WBS 6.3`)
+- `results/visual_eval/visual_eval.csv`, `results/visual_eval_live/visual_eval.csv`, `results/contact_eval/contact_eval.csv`, `results/segmentation_eval/segmentation_eval.csv`, serta log FPS live (`perf_live_v2.csv`, `perf_iphone.csv`)
 
 ## Naskah Ringkas Poin Bicara
 ### Pembukaan
@@ -36,5 +37,5 @@ Target durasi: **10–15 menit** (tampilkan demo langsung + rekaman cadangan ber
 > "Tantangan utama rendering adalah menjaga agar warna latar tidak ikut mencemari rata-rata warna blok benda, dan tepi visual harus selalu identik dengan batas pijakan fisika. Kami menulis sendiri algoritma *masked block averaging* dan kuantisasi *median cut* di NumPy, lalu merender layar 1280×960 menggunakan *nearest-neighbor scaling* tanpa penghalusan."
 
 ### Bagian Evaluasi & Penutup
-- Bacakan angka aktual dari `visual_eval.csv`, `contact_eval.csv`, `segmentation_eval.csv`, dan FPS `perf_60s.csv`.
-- Tutup dengan keterbatasan v1 (siluet tumpang tindih, tangan terbaca sebagai objek, perubahan cahaya butuh kalibrasi ulang) serta atribusi (`Final-Project.pdf`, `@gazisj`, dan pengungkapan bantuan AI).
+- Bacakan angka aktual dari `visual_eval.csv` / `visual_eval_live/visual_eval.csv` (`block=8, palet=16`: 5.73 ms sintetis / 14.29 ms live), `contact_eval.csv` (SDF `0/30` salah vs AABB `8/30`), `segmentation_eval.csv` (IoU terang vs redup), dan ringkasan FPS via `python experiments/summarize_perf.py` (compute-only live 43.8 FPS; SDF 1.06 ms / 0.006 ms cached).
+- Tutup dengan keterbatasan v1 (siluet tumpang tindih, tangan terbaca sebagai objek, perubahan cahaya butuh kalibrasi ulang `K` atau atur ambang `-`/`=`) serta atribusi (`Final-Project.pdf`, `@gazisj`, dan pengungkapan bantuan AI).

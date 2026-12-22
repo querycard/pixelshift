@@ -51,8 +51,11 @@ py -3.12 -m venv .venv
 | Tombol | Fungsi |
 |---|---|
 | `A` / `D` atau Panah Kiri/Kanan | Gerakkan karakter |
-| `Spasi` | Lompat (hanya aktif saat berpijak) |
-| `K` | Kalibrasi / kalibrasi ulang latar kamera |
+| `Spasi` | Lompat (hanya aktif saat berpijak; mendukung *jump buffer* 0.10 dtk) |
+| `K` / `Shift+K` | Kalibrasi / kalibrasi ulang latar kamera (countdown 3 dtk / instan) |
+| `F` | Bekukan (*freeze*) / cairkan pijakan kamera saat bermain |
+| `V` | Tampilkan / sembunyikan pratinjau kamera kecil (*PiP*) di pojok |
+| `-` / `=` | Turunkan / naikkan ambang selisih warna segmentasi secara langsung |
 | `Enter` | Coba buka ulang kamera saat terjadi error |
 | `R` | Ulang level / kembali ke titik awal |
 | `G` | Tampilkan / sembunyikan overlay grid, titik kontak SDF, & FPS |
@@ -65,14 +68,18 @@ py -3.12 -m venv .venv
 ## Reproduksi Pengujian & Eksperimen
 
 ```bash
-# 1. Pengujian otomatis P1–P4
+# 1. Pengujian otomatis P1–P4 (14 unit tests)
 ./.venv/bin/python -m unittest discover -s tests -v
 
 # 2. WBS 5.2 — Uji keselarasan tepi visual vs pijakan SDF (3 posisi benda)
 ./.venv/bin/python experiments/run_alignment_check.py
 
-# 3. WBS 6.1 — Evaluasi segmentasi IoU (mode sintetis atau --npz rekaman berlabel)
+# 3. WBS 6.1 — Evaluasi segmentasi IoU
+#    (a) Mode sintetis:
 ./.venv/bin/python experiments/run_segmentation_eval.py
+#    (b) Capture 5 frame terang + 5 redup dari webcam nyata & labeli manual:
+./.venv/bin/python experiments/capture_and_label_seg.py --camera-index 0
+./.venv/bin/python experiments/run_segmentation_eval.py --npz results/segmentation_eval/real_lighting_5plus5.npz
 
 # 4. WBS 6.2 — Evaluasi visual blok (4/8/16) & palet (8/16/32) + waktu render
 ./.venv/bin/python experiments/run_visual_eval.py
@@ -80,11 +87,14 @@ py -3.12 -m venv .venv
 # 5. WBS 6.3 — Perbandingan kontak SDF vs AABB pada 30 titik uji
 ./.venv/bin/python experiments/run_contact_eval.py
 
-# 6. P5 — Benchmark headless 60 detik (catat CSV waktu tiap modul)
-./.venv/bin/python main.py --mode mock --benchmark-seconds 60 --log-csv results/perf_60s.csv --headless
-```
+# 6. P5 — Benchmark 60 detik (block=8 dan pembanding grid lebih kasar block=16)
+./.venv/bin/python main.py --mode camera --block-size 8 --benchmark-seconds 60 --log-csv results/perf_live_b8.csv
+./.venv/bin/python main.py --mode camera --block-size 16 --benchmark-seconds 60 --log-csv results/perf_live_b16.csv
+./.venv/bin/python experiments/summarize_perf.py
 
-*(Untuk evaluasi final kamera nyata: rekam 5 frame kondisi cahaya terang & redup beserta mask ground-truth manual ke file `.npz`, lalu jalankan `run_segmentation_eval.py --npz <file.npz>` dan `run_visual_eval.py --input <rekaman.npz>`.)*
+# 7. WBS 7.5 — Bungkus & verifikasi arsip pengumpulan final (.zip)
+./.venv/bin/python experiments/package_submission.py --group-name "PixelShift"
+```
 
 ## Kontrak Data Antarmodul
 | Data | Format NumPy | Keterangan |

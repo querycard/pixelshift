@@ -212,15 +212,15 @@
 <div class="columns">
 
 <div class="title-block span-all" style="margin-top:0;">
-  <div class="tag">PixelShift Final Project Report &bull; ACM SIGGRAPH / TOG Format &bull; 21 Dec 2026</div>
+  <div class="tag">PixelShift Final Project Report &bull; ACM SIGGRAPH / TOG Format &bull; 22 Dec 2026</div>
   <h1 class="title">PixelShift: Real-Time Webcam-to-Pixel-Art Platformer<br>with Shared Signed Distance Field Collision</h1>
-  <div class="authors"><b>Nanda</b> (Rendering, Visual Eval, Live Integration &amp; Report) &nbsp;&bull;&nbsp; <b>Kasa</b> (Starter Setup, SDF Optimization, Physics &amp; Animation) &nbsp;&bull;&nbsp; <b>Firos</b> (Vision Spec)</div>
+  <div class="authors"><b>Nanda</b> (Rendering, Visual Eval, Live Integration &amp; Report) &nbsp;&bull;&nbsp; <b>Kasa</b> (Starter Setup, SDF Optimization, Physics &amp; Animation) &nbsp;&bull;&nbsp; <b>Firos</b> (Vision Spec &amp; Real Segmentation Eval)</div>
   <div class="meta">Repository: https://github.com/querycard/pixelshift.git &nbsp;|&nbsp; Platform: Python, NumPy 2.0.2, OpenCV 5.1.0, pygame-ce 2.5.6</div>
 </div>
 
   <div class="abstract-box">
     <h2>Abstract</h2>
-    <p style="margin-bottom:0;"><i>PixelShift</i> is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, <i>PixelShift</i> preserves object colors (e.g., red books stay red) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable 3&times;3 morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is <b>0.000 grid cells</b>, and SDF collision achieves <b>0/30 errors (100.0%)</b> versus <b>8/30 (73.3%)</b> for an AABB baseline. After PR #1 SDF optimization (<b>1.06 ms</b> changed / <b>0.006 ms</b> cached on 8&times;8 blocks), real live webcam compute averages <b>22.83 ms/frame (43.8 FPS)</b> with live peaks reaching <b>36.2–45.7 FPS</b>.</p>
+    <p style="margin-bottom:0;"><i>PixelShift</i> is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, <i>PixelShift</i> preserves object colors (e.g., red books stay red) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable 3&times;3 morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is <b>0.000 grid cells</b>, real-webcam segmentation achieves <b>0.745 mean IoU</b> (bright) and <b>0.586</b> (dim) at <b>3.35 ms/frame</b>, and SDF collision achieves <b>0/30 errors (100.0%)</b> versus <b>8/30 (73.3%)</b> for an AABB baseline. After PR #1 SDF optimization (<b>1.06 ms</b> changed / <b>0.006 ms</b> cached on 8&times;8 blocks), real live webcam execution reaches <b>30.0 FPS end-to-end</b> (<b>46.5 FPS</b> compute-only) across an 88.7 s session (<code>perf_live_v3.csv</code>).</p>
   </div>
 
   <h2>1. Introduction</h2>
@@ -321,12 +321,22 @@
   </table>
 
   <div class="fig span-all">
-    <img src="../results/rubik_demo/storyboard_4step.png" alt="Real iPhone green Rubik's cube gameplay storyboard">
-    <div class="caption"><b>Figure 2.</b> Real end-to-end gameplay via iPhone Continuity Camera (<code>--camera-index 1 --no-mirror</code>): (1) placing a green Rubik's cube forms a color-faithful pixel-art bridge; (2) the character lands flush atop the cube; (3) the player crosses to the right ledge; and (4) reaching the portal triggers <code>MENANG!</code> (victory, 458 logged win frames in <code>perf_iphone.csv</code>).</div>
+    <img src="../results/screenshots/storyboard_wbs55_4step.png" alt="Real 3-session live webcam gameplay storyboard (WBS 5.5)">
+    <div class="caption"><b>Figure 2.</b> Real end-to-end live webcam verification (WBS 5.5, <code>perf_wbs55_3sessions.csv</code>, 104.1 s, 32.6 FPS end-to-end): (1) pre-calibration camera preview over the empty chasm (<code>K</code>); (2) desk objects arranged across the gap form color-faithful pixel-art platforms (with live corner PiP) supporting the character flush on top; (3) reaching the portal triggers <code>MENANG!</code>; and (4) resetting via <code>R</code> completes <b>3/3 consecutive winning sessions</b> without restarting the app (504 win frames).</div>
   </div>
 
   <h3>4.2 Segmentation IoU Evaluation (WBS 6.1)</h3>
-  <p>On synthetic bright (1.15&times; gain, &sigma;=4.0 noise) and dim (0.52&times; gain, &sigma;=6.0 noise) 5-frame sequences (&tau;=32.0), mean IoU reached <b>1.0000</b> in both conditions with average segmentation latency of <b>5.71 ms</b> (bright, 175.1 FPS) and <b>4.14 ms</b> (dim, 241.5 FPS). Live webcam sessions also confirmed clean real-time silhouette tracking and manual threshold tuning; formal manual ground-truth mask labeling for 5 bright + 5 dim real photographs remains a final pre-submission check via <code>run_segmentation_eval.py --npz &lt;labeled.npz&gt;</code>.</p>
+  <p>After verifying <b>1.0000</b> mean IoU on synthetic bright/dim sanity tests, we captured and manually polygon-labeled <b>10 real webcam frames</b> (5 bright, 5 dim, each paired with its own calibrated background in <code>real_lighting_5plus5.npz</code>) and evaluated them at &tau;=32.0 via <code>run_segmentation_eval.py</code>:</p>
+  <div class="table-cap"><b>Table 1b.</b> Real webcam segmentation IoU and latency across lighting conditions (<code>segmentation_eval.csv</code>, 5 frames each).</div>
+  <table>
+    <thead><tr><th>Condition</th><th class="num">Frames</th><th class="num">Mean IoU</th><th class="num">IoU Range</th><th class="num">Avg Time</th><th class="num">Est. FPS</th></tr></thead>
+    <tbody>
+      <tr><td>Bright (real)</td><td class="num">5</td><td class="num"><b>0.7448</b></td><td class="num">0.727–0.767</td><td class="num">3.70 ms</td><td class="num">270.6</td></tr>
+      <tr><td>Dim (real)</td><td class="num">5</td><td class="num"><b>0.5856</b></td><td class="num">0.487–0.730</td><td class="num">3.01 ms</td><td class="num">332.1</td></tr>
+      <tr class="bold"><td>Overall</td><td class="num">10</td><td class="num">0.6652</td><td class="num">0.487–0.767</td><td class="num">3.35 ms</td><td class="num">298.2</td></tr>
+    </tbody>
+  </table>
+  <p>Bright lighting consistently yields higher IoU (+0.159) due to stronger foreground-background color separation and lower sensor noise; under dim lighting, cast shadows and compressed RGB contrast lower recall at fixed &tau;=32.0, directly motivating our live threshold controls (<code>-</code>/<code>=</code>) and quick recalibration (<code>K</code>).</p>
 
   <h3>4.3 Visual Quality &amp; Timing: Synthetic &amp; Live (WBS 6.2)</h3>
   <div class="fig span-all">
@@ -389,22 +399,22 @@
     </tbody>
   </table>
 
-  <div class="table-cap"><b>Table 5.</b> Live webcam profiling across iterations (active frames &ge;50 cells; PR #1 adds cached fast EDT).</div>
+  <div class="table-cap"><b>Table 5.</b> End-to-end profiling across sessions (<code>block=8</code>, <code>palette=16</code>; PR #1 adds cached fast EDT).</div>
   <table>
-    <thead><tr><th>Stage / Metric</th><th class="num">Mock</th><th class="num">Live v1</th><th class="num">Live v2 (PR #1)</th><th class="num">iPhone Rubik (PR #1)</th></tr></thead>
+    <thead><tr><th>Stage / Metric</th><th class="num">Mock</th><th class="num">Live v2</th><th class="num">Live v3 (PR #1)</th><th class="num">iPhone Rubik</th></tr></thead>
     <tbody>
-      <tr><td>Session / Frames</td><td class="num">60</td><td class="num">976 (96 s)</td><td class="num">1,536 (119 s)</td><td class="num">1,516 (216 s)</td></tr>
-      <tr><td>Vision (I/O + seg.)</td><td class="num">0.20 ms</td><td class="num">35.10 ms</td><td class="num">40.62 ms</td><td class="num">28.75 ms</td></tr>
-      <tr><td>Grid sampling</td><td class="num">2.47 ms</td><td class="num">5.51 ms</td><td class="num">4.06 ms</td><td class="num">12.54 ms</td></tr>
-      <tr><td>Palette quantization</td><td class="num">0.69 ms</td><td class="num">6.33 ms</td><td class="num">4.78 ms</td><td class="num">10.65 ms</td></tr>
-      <tr><td>SDF computation</td><td class="num">5.64 ms</td><td class="num">5.02 ms</td><td class="num">2.04 ms</td><td class="num"><b>0.73 ms</b> (0.01 min)</td></tr>
-      <tr><td>Physics step</td><td class="num">0.16 ms</td><td class="num">0.20 ms</td><td class="num">0.23 ms</td><td class="num">0.24 ms</td></tr>
-      <tr><td>Pygame render</td><td class="num">4.99 ms</td><td class="num">8.34 ms</td><td class="num">11.71 ms</td><td class="num">10.52 ms</td></tr>
-      <tr class="bold"><td>Compute only</td><td class="num">13.94 ms</td><td class="num">25.39 ms</td><td class="num">22.83 ms (43.8 FPS)</td><td class="num">34.67 ms (28.8 FPS)*</td></tr>
-      <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num">19.0 FPS</td><td class="num">16.8 (36.2 peak)</td><td class="num">17.8 (33.1 peak)</td></tr>
+      <tr><td>Session / Frames</td><td class="num">60</td><td class="num">1,962 (119 s)</td><td class="num">2,549 (89 s)</td><td class="num">5,258 (216 s)</td></tr>
+      <tr><td>Vision (I/O + seg.)</td><td class="num">0.20 ms</td><td class="num">37.84 ms</td><td class="num">11.80 ms</td><td class="num">18.56 ms</td></tr>
+      <tr><td>Grid sampling</td><td class="num">2.47 ms</td><td class="num">3.54 ms</td><td class="num">4.41 ms</td><td class="num">4.66 ms</td></tr>
+      <tr><td>Palette quantization</td><td class="num">0.69 ms</td><td class="num">3.83 ms</td><td class="num">4.55 ms</td><td class="num">3.11 ms</td></tr>
+      <tr><td>SDF computation</td><td class="num">5.64 ms</td><td class="num">1.68 ms</td><td class="num"><b>0.43 ms</b></td><td class="num"><b>0.23 ms</b></td></tr>
+      <tr><td>Physics step</td><td class="num">0.16 ms</td><td class="num">0.22 ms</td><td class="num">0.28 ms</td><td class="num">0.19 ms</td></tr>
+      <tr><td>Pygame render</td><td class="num">4.99 ms</td><td class="num">11.59 ms</td><td class="num">11.86 ms</td><td class="num">13.51 ms</td></tr>
+      <tr class="bold"><td>Compute only</td><td class="num">13.94 ms</td><td class="num">20.86 ms (48.0 FPS)</td><td class="num">21.53 ms (46.5 FPS)</td><td class="num">21.70 ms (46.1 FPS)</td></tr>
+      <tr class="bold"><td>End-to-end FPS</td><td class="num">70.7 FPS</td><td class="num">17.0 (32.4 P95)</td><td class="num"><b>30.0 (66.9 P95)</b></td><td class="num">24.8 (58.6 P95)*</td></tr>
     </tbody>
   </table>
-  <p>*During the iPhone Rubik's cube run (<code>perf_iphone.csv</code>, 5,258 total frames, <b>458 win frames</b>), high active-cell count (3,052 mean cells, max 4,451 = 93% of frame) increased sampling/quantization cost while cached fast EDT dropped SDF mean latency to just <b>0.73 ms</b>. Earlier light calibration snapshots (<code>200228_201607.png</code>) reached <b>31.8 FPS</b> live directly.</p>
+  <p>*In well-lit live operation (<code>perf_live_v3.csv</code>, 88.7 s), reduced webcam shutter latency (11.80 ms) lets the full pipeline sustain <b>30.0 FPS end-to-end</b> (meeting the P5 &ge;30 FPS / 60 s target) with <b>46.5 FPS</b> software compute throughput; our 3-session WBS 5.5 run (<code>perf_wbs55_3sessions.csv</code>, 104.1 s, 504 win frames) further sustained <b>32.6 FPS end-to-end</b> (129.7 FPS compute-only). The iPhone Rubik's cube session (<code>perf_iphone.csv</code>, <b>458 win frames</b>) averaged 24.8 FPS overall (46.1 FPS compute-only) while cached fast EDT held SDF mean latency to <b>0.23–0.43 ms</b>.</p>
 
   <h3>4.6 Automated Verification Matrix</h3>
   <div class="table-cap"><b>Table 6.</b> Automated unit test suite (<code>14/14 PASS</code> in 0.800 s).</div>
@@ -436,10 +446,10 @@
   </ul>
 
   <h2>6. Conclusion &amp; Future Work</h2>
-  <p><i>PixelShift</i> demonstrates that a custom, fully interpretable NumPy pipeline turns physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, and real-time software throughput above 43 FPS on live webcam workloads. Future work includes adaptive background updates for gradual lighting drift, velocity transfer for sliding bridges, multi-level progression, and optional fiducial markers.</p>
+  <p><i>PixelShift</i> demonstrates that a custom, fully interpretable NumPy pipeline turns physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, 0.745 bright-light real-webcam segmentation IoU, and <b>30.0 FPS end-to-end</b> (46.5 FPS compute-only) live webcam performance. Future work includes adaptive background updates for gradual lighting drift, velocity transfer for sliding bridges, multi-level progression, and optional fiducial markers.</p>
 
   <div class="callout">
-    <b>Team Contributions:</b> <b>Nanda</b> implemented <code>rendering/</code>, <code>vision/</code>, <code>main.py</code>, initial <code>game/</code>, experiments, live webcam tests, and report consolidation. <b>Kasa</b> completed starter setup (WBS 1.1), PR #1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). <b>Firos</b> authored the original vision specification and data contract.
+    <b>Team Contributions:</b> <b>Nanda</b> implemented <code>rendering/</code>, <code>vision/</code>, <code>main.py</code>, initial <code>game/</code>, experiments, live webcam tests, and report consolidation. <b>Kasa</b> completed starter setup (WBS 1.1), PR #1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). <b>Firos</b> authored the original vision specification, data contract, and real-webcam lighting dataset &amp; manual ground-truth IoU evaluation (WBS 6.1).
   </div>
 
   <h2>References &amp; Attribution</h2>

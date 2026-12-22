@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 import numpy as np
 
 from mock_data import DEFAULT_BG_RGB, create_mock_scene
-from vision import BackgroundSegmenter, compute_iou
+from vision.segmentation import BackgroundSegmenter, compute_iou
 
 
 def make_synthetic_lighting_set() -> tuple[dict[str, np.ndarray], dict[str, list[tuple[np.ndarray, np.ndarray]]]]:
@@ -57,21 +57,41 @@ def main() -> None:
 
     if args.npz:
         data = np.load(args.npz)
-        bg = np.asarray(data["bg"], dtype=np.uint8)
         frames = np.asarray(data["frames"], dtype=np.uint8)
         gt_masks = np.asarray(data["gt_masks"], dtype=bool)
         labels = [str(x) for x in data["labels"]] if "labels" in data else ["real"] * len(frames)
 
+        # Dukung latar per-frame (`bgs`), per-kondisi (`bg_<label>`), atau satu latar tunggal (`bg`).
+        per_frame_bgs = np.asarray(data["bgs"], dtype=np.uint8) if "bgs" in data else None
+        single_bg = np.asarray(data["bg"], dtype=np.uint8) if "bg" in data else None
+
         seg = BackgroundSegmenter(color_threshold=args.threshold)
-        seg.capture_background(bg)
+        last_bg_key: str | None = None
         for i in range(len(frames)):
+            cond = labels[i]
+            cond_bg_key = f"bg_{cond}"
+            if per_frame_bgs is not None:
+                seg.capture_background(per_frame_bgs[i])
+            elif cond_bg_key in data:
+                if last_bg_key != cond_bg_key:
+                    seg.capture_background(np.asarray(data[cond_bg_key], dtype=np.uint8))
+                    last_bg_key = cond_bg_key
+            elif single_bg is not None:
+                if last_bg_key != "bg":
+                    seg.capture_background(single_bg)
+                    last_bg_key = "bg"
+            else:
+                raise KeyError(
+                    f"File {args.npz} harus memuat salah satu kunci latar: 'bgs', 'bg_<label>', atau 'bg'."
+                )
+
             t0 = time.perf_counter()
             pred = seg.process(frames[i], stabilize=False)
             dt_ms = (time.perf_counter() - t0) * 1000.0
             score = compute_iou(pred, gt_masks[i])
             rows.append(
                 {
-                    "condition": labels[i],
+                    "condition": cond,
                     "frame_idx": i,
                     "iou": round(score, 4),
                     "time_ms": round(dt_ms, 3),
