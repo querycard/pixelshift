@@ -251,24 +251,36 @@
 <div class="columns">
 
 <div class="title-block span-all" style="margin-top:0;">
-  <div class="tag">PixelShift Final Project Report &bull; ACM SIGGRAPH / TOG Format &bull; 22 Dec 2026</div>
-  <h1 class="title">PixelShift: Real-Time Webcam-to-Pixel-Art Platformer<br>with Shared Signed Distance Field Collision</h1>
+   <h1 class="title">PixelShift: Real-Time Webcam-to-Pixel-Art Platformer<br>with Shared Signed Distance Field Collision</h1>
   <div class="authors-grid">
-    <div class="author-col">
-      <div class="author-name">Nanda</div>
-      <div class="author-role">Rendering, Visual Eval, Live Integration &amp; Report</div>
-    </div>
-    <div class="author-col">
-      <div class="author-name">Kasa</div>
-      <div class="author-role">Starter Setup, SDF Optimization, Physics &amp; Animation</div>
-    </div>
-    <div class="author-col">
-      <div class="author-name">Firos</div>
-      <div class="author-role">Vision Spec &amp; Real Segmentation Eval</div>
+  <div class="author-col">
+    <div class="author-name">Aryandana Pascua Patiung</div>
+    <div class="author-role">
+      Faculty of Computer Science<br>
+      Universitas Indonesia<br>
+      Depok, Indonesia
     </div>
   </div>
-  <div class="meta">Repository: https://github.com/querycard/pixelshift.git &nbsp;|&nbsp; Platform: Python, NumPy 2.0.2, OpenCV 5.1.0, pygame-ce 2.5.6</div>
-</div>
+
+  <div class="author-col">
+    <div class="author-name">Khansa Dinda Arya Putri</div>
+    <div class="author-role">
+      Faculty of Computer Science<br>
+      Universitas Indonesia<br>
+      Depok, Indonesia
+    </div>
+  </div>
+
+  <div class="author-col">
+    <div class="author-name">Firos Aqiela Zufa</div>
+    <div class="author-role">
+      Faculty of Computer Science<br>
+      Universitas Indonesia<br>
+      Depok, Indonesia
+    </div>
+    </div>
+  </div>
+  </div>
 
   <div class="abstract-box">
     <h2>Abstract</h2>
@@ -358,7 +370,22 @@
   <p>At runtime, bilinear <code>sample_sdf</code> and central-difference <code>sample_gradient</code> drive 4 sub-steps and up to 4 iterative penetration projections per frame. PR #1 also refined physics responsiveness: a <b>0.10 s jump buffer</b> allows presses slightly before landing to fire cleanly upon contact (while still disallowing mid-air double jumps); vertical velocity damping triggers only on near-flat normals (<code>n<sub>y</sub> &lt; &minus;0.98</code>) for smooth slope motion; and support state evaluates on the final substep so walking off a ledge drops immediately.</p>
 
   <h2>4. Validation &amp; Experiments</h2>
-  <p>Experiments executed inside <code>.venv</code> on macOS (Python 3.9.6, NumPy 2.0.2, OpenCV 5.1.0.95, pygame-ce 2.5.6). After merging Kasa's PR #1 (<code>1aeed48</code>), all <b>14/14 unit tests</b> pass in <b>0.800 s</b> (Table 6).</p>
+
+  <p>
+  All experiments were conducted in a Python virtual environment
+  (<code>.venv</code>) on macOS using Python 3.9.6, NumPy 2.0.2,
+  OpenCV 5.1.0.95, and pygame-ce 2.5.6. The complete source code,
+  experimental scripts, and testing procedures are available in
+  the project repository at
+  <a href="https://github.com/querycard/pixelshift">
+  github.com/querycard/pixelshift</a>.
+  </p>
+
+  <p>
+  Following the integration of PR #1 (<code>1aeed48</code>),
+  all <b>14/14 unit tests</b> passed in <b>0.800 s</b>
+  (Table 6).
+  </p>
 
   <h3>4.1 Visual-to-Physics Alignment</h3>
   <p>Dropping the character onto three distinct mock block positions produced zero alignment drift between visual top edges and character foot positions (requirement: &le;1.0 cell):</p>
