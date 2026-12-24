@@ -21,7 +21,7 @@
 \begin{document}
 
 \begin{abstract}
-\emph{PixelShift} is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, \emph{PixelShift} preserves object colors (e.g., red books stay red, green Rubik's cubes stay green) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable $3\times 3$ morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is \textbf{0.000 grid cells}, real-webcam segmentation achieves \textbf{0.745 mean IoU} (bright) and \textbf{0.586} (dim) at \textbf{3.35~ms/frame}, and SDF collision achieves \textbf{0/30 errors (100.0\%)} versus \textbf{8/30 (73.3\%)} for an AABB baseline. After PR~\#1 SDF optimization (\textbf{1.06~ms} changed / \textbf{0.006~ms} cached on $8\times 8$ blocks), real live webcam execution sustains \textbf{30.0--32.6~FPS end-to-end} across 88.7--104.1~s sessions (\texttt{perf\_live\_v3.csv}, \texttt{perf\_3sessions.csv}).
+\emph{PixelShift} is a single-player 2D platformer in which physical objects arranged before a fixed webcam become solid, color-faithful pixel-art terrain. Unlike binary silhouette games that discard appearance, \emph{PixelShift} preserves object colors (e.g., red books stay red, green Rubik's cubes stay green) while guaranteeing exact alignment between the rendered pixel grid and physics collision surface. Core algorithms are implemented from scratch in Python and NumPy: (1) weighted RGB background subtraction with separable $3\times 3$ morphology and hysteresis-based temporal stabilization; (2) masked block averaging that excludes background pixels from block colors, paired with object-only median-cut palette quantization (8, 16, and 32 colors) and nearest-neighbor 4:3 rendering; and (3) a cached, exact 2D Euclidean Signed Distance Field (SDF) driving iterative gradient-based collision, jump buffering, slope traversal, and squash-and-stretch animation. Across 14/14 passing unit tests, visual-to-physics alignment error is \textbf{0.000 grid cells}, real-webcam segmentation achieves \textbf{0.745 mean IoU} (bright) and \textbf{0.586} (dim) at \textbf{3.35~ms/frame}, and SDF collision achieves \textbf{0/30 errors (100.0\%)} versus \textbf{8/30 (73.3\%)} for an AABB baseline. With cached 2D EDT optimization (\textbf{1.06~ms} changed / \textbf{0.006~ms} cached on $8\times 8$ blocks), real live webcam execution sustains \textbf{30.0--32.6~FPS end-to-end} across 88.7--104.1~s sessions (\texttt{perf\_live\_v3.csv}, \texttt{perf\_3sessions.csv}).
 \end{abstract}
 
 \maketitle
@@ -62,7 +62,7 @@ Sums execute strictly on blocks with $c_i > 0$ ($\sim$10--25\% of frames) using 
 We implement \texttt{median\_cut} (default), \texttt{uniform}, and seeded \texttt{kmeans} quantizers in pure NumPy. Palettes are fitted strictly on active object cells (\texttt{pixel\_frame[pixel\_mask]}) so the 8/16/32-color budget is never wasted on background tones. Median-cut iteratively splits the bucket with the widest RGB channel range at its median until $K$ buckets exist, then assigns each active cell to its nearest centroid by squared Euclidean distance (chunked at 4,096 cells).
 
 \subsection{Nearest-Neighbor Rendering and Character Pose (P2)}
-The renderer constructs an RGB grid buffer with a sentinel colorkey $(1, 0, 1)$ for fast blitting (avoiding slow per-pixel RGBA software compositing), adds top-edge highlights directly in NumPy, and upscales via \texttt{pygame.transform.scale} (nearest-neighbor, zero smoothing). In \texttt{game/animation.py} (PR~\#1), Kasa added procedural squash-and-stretch scaling for jump $(0.88, 1.14)$, fall $(1.07, 0.94)$, landing impact, run cycle, idle breathing, and victory bounce, anchored at the feet so the underlying SDF collision circle never changes. The top HUD spans two lines with automatic text fitting so status messages never overlap.
+The renderer constructs an RGB grid buffer with a sentinel colorkey $(1, 0, 1)$ for fast blitting (avoiding slow per-pixel RGBA software compositing), adds top-edge highlights directly in NumPy, and upscales via \texttt{pygame.transform.scale} (nearest-neighbor, zero smoothing). In \texttt{game/animation.py}, we implement procedural squash-and-stretch scaling for jump $(0.88, 1.14)$, fall $(1.07, 0.94)$, landing impact, run cycle, idle breathing, and victory bounce, anchored at the feet so the underlying SDF collision circle never changes. The top HUD spans two lines with automatic text fitting so status messages never overlap.
 
 \subsection{Optimized 2D SDF, Caching, and Physics (P3 \& P4)}
 From the shared boolean mask, we compute exact signed Euclidean distances shifted by $0.5$ cells so the zero-isosurface aligns precisely with cell borders:
@@ -73,12 +73,12 @@ From the shared boolean mask, we compute exact signed Euclidean distances shifte
 -\max(0,\, d_{\mathrm{in}}(p) - 0.5) & \text{if } p \text{ is solid}.
 \end{cases}
 \end{equation}
-Initial pairwise boundary distance degraded when $>70\%$ of the webcam frame became solid. Replacing it with a separable 2D EDT eliminated foreground-density blowup (7--10~ms worst-case). In PR~\#1, Kasa further optimized the horizontal pass using nearest-left/nearest-right scans and added an LRU cache keyed on mask bytes, returning cached arrays in \textbf{0.006~ms} when terrain is static while preserving exact numerical equivalence with the reference EDT.
+Initial pairwise boundary distance degraded when $>70\%$ of the webcam frame became solid. Replacing it with a separable 2D EDT eliminated foreground-density blowup (7--10~ms worst-case). We further optimized the horizontal pass using nearest-left/nearest-right scans and added an LRU cache keyed on mask bytes, returning cached arrays in \textbf{0.006~ms} when terrain is static while preserving exact numerical equivalence with the reference EDT.
 
-At runtime, bilinear \texttt{sample\_sdf} and central-difference \texttt{sample\_gradient} drive 4 sub-steps and up to 4 iterative penetration projections per frame. PR~\#1 also refined physics responsiveness: a \textbf{0.10~s jump buffer} allows presses slightly before landing to fire cleanly upon contact (still disallowing mid-air double jumps); vertical velocity damping triggers only on near-flat normals ($n_y < -0.98$) for smooth slope motion; and support state evaluates on the final substep so walking off a ledge drops immediately.
+At runtime, bilinear \texttt{sample\_sdf} and central-difference \texttt{sample\_gradient} drive 4 sub-steps and up to 4 iterative penetration projections per frame. To refine physics responsiveness, a \textbf{0.10~s jump buffer} allows presses slightly before landing to fire cleanly upon contact (still disallowing mid-air double jumps); vertical velocity damping triggers only on near-flat normals ($n_y < -0.98$) for smooth slope motion; and support state evaluates on the final substep so walking off a ledge drops immediately.
 
 \section{Validation and Experiments}
-Experiments executed inside \texttt{.venv} on macOS (Python~3.9.6, NumPy~2.0.2, OpenCV~5.1.0.95, \texttt{pygame-ce}~2.5.6). After merging Kasa's PR~\#1 (\texttt{1aeed48}), all \textbf{14/14 unit tests} pass in \textbf{0.800~s} (Table~\ref{tab:tests}).
+Experiments executed inside \texttt{.venv} on macOS (Python~3.9.6, NumPy~2.0.2, OpenCV~5.1.0.95, \texttt{pygame-ce}~2.5.6). Across the full automated verification suite, all \textbf{14/14 unit tests} pass in \textbf{0.800~s} (Table~\ref{tab:tests}).
 
 \subsection{Visual-to-Physics Alignment}
 Dropping the character onto three distinct mock block positions produced zero alignment drift between visual top edges and character foot positions (requirement: $\le 1.0$ cell), summarized in Table~\ref{tab:align}. Real end-to-end 3-session live webcam gameplay verification (\texttt{perf\_3sessions.csv}) is shown in Figure~\ref{fig:rubik}.
@@ -203,10 +203,10 @@ Across 30 labeled boundary points (10 flat, 10 slope, 10 chasm corner) at radius
 \end{figure}
 
 \subsection{SDF Micro-Benchmark and End-to-End Profiling (P5)}
-Tables~\ref{tab:sdf_bench} and~\ref{tab:live_perf} summarize PR~\#1's SDF optimization and live webcam profiling across sessions.
+Tables~\ref{tab:sdf_bench} and~\ref{tab:live_perf} summarize our SDF optimization and live webcam profiling across sessions.
 
 \begin{table}[t]
-\caption{SDF optimization benchmark (\texttt{experiments.benchmark\_sdf}, PR~\#1).}
+\caption{SDF optimization benchmark (\texttt{experiments.benchmark\_sdf}).}
 \label{tab:sdf_bench}
 \centering
 \small
@@ -222,13 +222,13 @@ Block Size & Original & Optimized & Cached & Speedup \\
 \end{table}
 
 \begin{table}[t]
-\caption{End-to-end profiling across sessions (\texttt{block=8}, \texttt{palette=16}; PR~\#1 adds cached fast EDT).}
+\caption{End-to-end profiling across sessions (\texttt{block=8}, \texttt{palette=16}, cached fast EDT).}
 \label{tab:live_perf}
 \centering
 \footnotesize
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Stage / Metric & Mock & Live v3 (PR~\#1) & 3-Session Live & iPhone Rubik \\
+Stage / Metric & Mock & Live v3 & 3-Session Live & iPhone Rubik \\
 \midrule
 Frames (dur.)      & 60    & 2,549 (89~s)  & 3,245 (104~s) & 5,258 (216~s) \\
 Vision (I/O+seg.)  & 0.20  & 11.80         & 22.95         & 18.56 \\
@@ -243,6 +243,8 @@ Pygame render      & 4.99  & 11.86         &  4.67         & 13.51 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+In well-lit live operation (\texttt{perf\_live\_v3.csv}, 88.7~s; \texttt{perf\_3sessions.csv}, 104.1~s, \textbf{504 win frames}), the full pipeline sustains \textbf{30.0--32.6~FPS end-to-end} (meeting the P5 $\ge 30$~FPS / 60~s target) with \textbf{46.5--129.7~FPS} software compute throughput, while dim indoor runs (\texttt{perf\_live\_v2.csv}) dropped to 17.0~FPS due to 37.84~ms hardware shutter exposure. The iPhone Rubik's cube session (\texttt{perf\_iphone.csv}, \textbf{458 win frames}) averaged 24.8~FPS overall (46.1~FPS compute-only) while cached fast EDT held SDF mean latency to \textbf{0.23--0.43~ms}.
 
 \subsection{Automated Verification Matrix}
 \begin{table}[t]
@@ -283,7 +285,7 @@ Module / Test & Verified Behavior & Res. \\
 \emph{PixelShift} demonstrates that a custom, fully interpretable NumPy pipeline turns physical desk items into color-faithful pixel-art platforms with 0.000-cell visual-physics alignment error, zero SDF corner false positives, 0.745 bright-light real-webcam segmentation IoU, and \textbf{30.0--32.6~FPS end-to-end} live webcam performance across 3/3 consecutive winning sessions. Future work includes adaptive background updates for gradual lighting drift, velocity transfer for sliding bridges, multi-level progression, and optional fiducial markers.
 
 \section*{Team Contributions}
-\textbf{Nanda} implemented \texttt{rendering/}, \texttt{vision/}, \texttt{main.py}, initial \texttt{game/}, experiments, live webcam and iPhone Rubik's cube tests, freeze/countdown UX, and report consolidation. \textbf{Kasa} completed starter setup, PR~\#1 (fast cached EDT, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests). \textbf{Firos} authored the original vision specification, data contract, real-webcam lighting dataset \& manual ground-truth IoU evaluation, and 3-session live verification.
+\textbf{Nanda} implemented \texttt{rendering/}, \texttt{vision/}, \texttt{main.py}, initial \texttt{game/}, experiments, live webcam and iPhone Rubik's cube tests, freeze/countdown UX, and report consolidation. \textbf{Kasa} completed starter setup, fast cached EDT optimization, jump buffer, slope physics, squash-and-stretch animation, 2-line HUD fix, and 6 unit tests. \textbf{Firos} authored the original vision specification, data contract, real-webcam lighting dataset \& manual ground-truth IoU evaluation, and 3-session live verification.
 
 \section*{References and Attribution}
 \begin{enumerate}
